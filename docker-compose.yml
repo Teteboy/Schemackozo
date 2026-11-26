@@ -1,0 +1,66 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: schemackozo-db
+    env_file: .env
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d schemackozo_prod"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - schemackozo-net
+    restart: always
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: schemackozo-backend
+    env_file: .env
+    environment:
+      - EMAIL_FROM=Schemackozo <info@schemackozo.com>
+    ports:
+      - "7000:7000"
+    volumes:
+      - ./backend/src:/app/src:ro
+      - ./backend/uploads:/app/uploads:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - schemackozo-net
+    command: npx tsx src/server.ts
+    restart: always
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        - VITE_API_URL=${VITE_API_URL}
+    container_name: schemackozo-frontend
+    env_file: .env
+    environment:
+      - VITE_API_URL=${VITE_API_URL}
+    ports:
+      - "4000:80"
+    depends_on:
+      - backend
+    networks:
+      - schemackozo-net
+    restart: always
+
+networks:
+  schemackozo-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+

@@ -1,0 +1,19 @@
+# Production environment
+.env.production
+
+# Development environment  
+.env
+
+# Dependencies
+node_modules/
+npm-debug.log*
+
+# Build outputs
+dist/
+build/
+
+# Uploads
+backend/uploads/
+
+# Database
+postgres_data/
