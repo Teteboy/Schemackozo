@@ -118,7 +118,7 @@ export default function SiteHeader() {
       </div>
 
       {/* Barre principale */}
-      <div className={`border-b bg-white transition-shadow ${scrolled ? "border-trait shadow-n2" : "border-transparent"}`}>
+      <div className={`border-b backdrop-blur-xl transition-all ${scrolled ? "border-trait bg-white/80 shadow-n2" : "border-transparent bg-white/95"}`}>
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between px-4 sm:px-8 lg:h-[76px]">
           <Link to="/" className="flex items-center gap-3" aria-label="SCHEMACKOZO">
             <img src={LOGO} alt="SCHEMACKOZO" className="h-12 w-auto lg:h-14" />
