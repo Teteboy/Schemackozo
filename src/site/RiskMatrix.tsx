@@ -82,7 +82,7 @@ export default function RiskMatrix({ risks, mode = "initial", selectedId, onSele
                       aria-label={`${tr(PROB_LABELS[p - 1])} × ${tr(IMPACT_LABELS[i - 1])} = ${score}`}
                     >
                       <span className="absolute left-1.5 top-1 font-mono text-[10px] opacity-40" style={{ color: lvl.color }}>{score}</span>
-                      <div className="flex flex-wrap items-center justify-center gap-1 p-1">
+                      <div className="flex flex-wrap items-center justify-center gap-0.5 p-0.5 sm:gap-1 sm:p-1">
                         {here.map((r) => {
                           const sel = r.id === selectedId;
                           const dimmed = dim?.(r);
@@ -94,7 +94,7 @@ export default function RiskMatrix({ risks, mode = "initial", selectedId, onSele
                               aria-label={`${r.id} ${tr(r.title)}`}
                               aria-pressed={sel}
                               title={`${r.id} · ${tr(r.title)}`}
-                              className={`flex items-center justify-center rounded-full border-2 border-white font-mono font-bold text-white shadow-n2 transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azur-700 ${compact ? "h-6 w-6 text-[10px]" : "h-8 w-8 text-[11px]"} ${sel ? "scale-125 ring-2 ring-encre-900" : ""} ${dimmed ? "opacity-25" : ""}`}
+                              className={`flex items-center justify-center rounded-full border-2 border-white font-mono font-bold text-white shadow-n2 transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azur-700 ${compact ? "h-6 w-6 text-[10px]" : "h-5 w-5 text-[9px] sm:h-8 sm:w-8 sm:text-[11px]"} ${sel ? "scale-125 ring-2 ring-encre-900" : ""} ${dimmed ? "opacity-25" : ""}`}
                               style={{ background: lvl.color }}
                             >
                               {Number(r.id.slice(2))}
