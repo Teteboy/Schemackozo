@@ -6,11 +6,12 @@ import { FilesPanel, ProjectTimeline, StageTracker, STAGES } from "../../shared"
 import { NotesPanel } from "./Leads";
 
 export function projectFields(t: (a: string, b: string) => string, clients: any[], team: any[]): FieldDef[] {
+  const lang = t("fr", "en") as "fr" | "en";
   return [
     { name: "title", label: t("Titre", "Title"), required: true, span: 2 },
     { name: "client_id", label: "Client", type: "select", required: true, options: clients.map((c) => ({ value: c.id, label: c.company_name })) },
-    { name: "stage", label: t("Étape", "Stage"), type: "select", required: true, options: STAGES.map((s) => ({ value: s, label: STATUS[s].fr })) },
-    { name: "status", label: t("Statut", "Status"), type: "select", required: true, options: ["active", "paused", "completed", "cancelled"].map((s) => ({ value: s, label: STATUS[s].fr })) },
+    { name: "stage", label: t("Étape", "Stage"), type: "select", required: true, options: STAGES.map((s) => ({ value: s, label: STATUS[s][lang] })) },
+    { name: "status", label: t("Statut", "Status"), type: "select", required: true, options: ["active", "paused", "completed", "cancelled"].map((s) => ({ value: s, label: STATUS[s][lang] })) },
     { name: "progress", label: t("Avancement (%)", "Progress (%)"), type: "number", min: 0, max: 100 },
     { name: "start_date", label: t("Début", "Start"), type: "date" }, { name: "due_date", label: t("Échéance", "Due"), type: "date" },
     { name: "budget", label: "Budget" }, { name: "spent", label: t("Dépensé", "Spent") },
@@ -28,7 +29,7 @@ export const cleanProject = (v: Record<string, any>) => ({
 });
 
 export function AdminProjects({ base = "/admin/projects" }: { base?: string }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -48,7 +49,7 @@ export function AdminProjects({ base = "/admin/projects" }: { base?: string }) {
       <PageHeader title={t("Projets", "Projects")} sub={t("Tous les projets clients, de l'initialisation à la mise en ligne.", "All client projects, from kickoff to launch.")}
         actions={<Button icon="ri-add-line" onClick={() => setOpen(true)}>{t("Nouveau projet", "New project")}</Button>} />
       <div className="mb-4 flex flex-wrap items-center gap-3"><SearchBox value={q} onChange={setQ} />
-        <SelectBox label="Statut" value={status} onChange={setStatus} options={[{ value: "", label: t("Tous les statuts", "All statuses") }, ...["active", "paused", "completed", "cancelled"].map((s) => ({ value: s, label: STATUS[s].fr }))]} />
+        <SelectBox label={t("Statut", "Status")} value={status} onChange={setStatus} options={[{ value: "", label: t("Tous les statuts", "All statuses") }, ...["active", "paused", "completed", "cancelled"].map((s) => ({ value: s, label: STATUS[s][lang] }))]} />
         <Segmented value={view} onChange={setView} options={[{ value: "table", label: t("Liste", "List") }, { value: "stages", label: t("Par étape", "By stage") }]} /></div>
       <Async state={st}>{() => view === "table" ? (
         <Card pad={false}><DataTable rows={rows} onRowClick={(r) => nav(`${base}/${r.id}`)} columns={[
@@ -72,7 +73,7 @@ export function AdminProjects({ base = "/admin/projects" }: { base?: string }) {
 
 export function AdminProjectDetail({ base = "/admin/projects", back = "/admin/projects" }: { base?: string; back?: string }) {
   const { id } = useParams();
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   const nav = useNavigate();
   const st = useFetch<any>(`/projects/${id}`);
@@ -97,7 +98,7 @@ export function AdminProjectDetail({ base = "/admin/projects", back = "/admin/pr
           <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
             <div className="space-y-6">
               <Card title={t("Avancement", "Progress")}><StageTracker stage={p.stage} /><div className="mt-5"><div className="mb-1 flex justify-between text-sm"><span className="text-encre-500">{t("Global", "Overall")}</span><span className="font-semibold text-encre-900">{p.progress}%</span></div><Progress value={p.progress} /></div>
-                <div className="mt-4 flex flex-wrap gap-2">{STAGES.map((s) => <Button key={s} size="sm" variant={s === p.stage ? "primary" : "secondary"} onClick={async () => { if (await run(() => api.patch(`/projects/${id}`, { stage: s }), t("Étape mise à jour", "Stage updated"))) st.reload(); }}>{STATUS[s].fr}</Button>)}</div></Card>
+                <div className="mt-4 flex flex-wrap gap-2">{STAGES.map((s) => <Button key={s} size="sm" variant={s === p.stage ? "primary" : "secondary"} onClick={async () => { if (await run(() => api.patch(`/projects/${id}`, { stage: s }), t("Étape mise à jour", "Stage updated"))) st.reload(); }}>{STATUS[s][lang]}</Button>)}</div></Card>
               {p.description && <Card title="Description"><p className="whitespace-pre-line text-sm text-encre-700">{p.description}</p></Card>}
             </div>
             <div className="space-y-6">

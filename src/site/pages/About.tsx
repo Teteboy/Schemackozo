@@ -6,6 +6,7 @@ import fr from "@/locales/fr.json";
 import en from "@/locales/en.json";
 import PageHero from "./PageHero";
 
+const TAG_EN: Record<string, string> = { "Architecture SaaS": "SaaS architecture", "Sécurité": "Security", "Données": "Data", "Marque": "Brand", "Contenu": "Content" };
 const TEAM = [
   { name: "Tama Eugene Legrand", role: { fr: "Fondateur, directeur technique et PDG", en: "Founder, CTO and CEO" }, bio: "team_bio_tama", tags: ["Architecture SaaS", "Fintech"] },
   { name: "Tama Ulrich Evrard", role: { fr: "Cofondateur et directeur des opérations", en: "Co-founder and COO" }, bio: "team_bio_tama_ulrich", tags: [] },
@@ -76,7 +77,7 @@ export default function About() {
                     <h3 className="mt-4 font-manrope text-lg font-extrabold text-encre-900">{m.name}</h3>
                     <p className="text-sm font-semibold text-azur-700">{tr(m.role)}</p>
                     <p className="mt-3 text-sm leading-relaxed text-encre-700">{bios[m.bio]}</p>
-                    {m.tags.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{m.tags.map((t) => <span key={t} className="rounded-md bg-azur-50 px-2 py-0.5 font-mono text-xs text-azur-800">{t}</span>)}</div>}
+                    {m.tags.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{m.tags.map((t) => <span key={t} className="rounded-md bg-azur-50 px-2 py-0.5 font-mono text-xs text-azur-800">{TAG_EN[t] && lang === "en" ? TAG_EN[t] : t}</span>)}</div>}
                   </article>
                 </Reveal>
               );

@@ -25,7 +25,7 @@ export const errorHandler = (
   if (err instanceof ZodError) {
     return res.status(400).json({
       success: false,
-      message: err.issues.map((i) => `${i.path.join(".") || "body"}: ${i.message}`).join("; "),
+      message: `Validation error: ${err.issues.map((i) => `${i.path.join(".") || "body"}: ${i.message}`).join(", ")}`,
       errors: err.issues,
     });
   }

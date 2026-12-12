@@ -37,7 +37,7 @@ function ForgotForm() {
       {error && <Alert tone="error">{error}</Alert>}
       <form onSubmit={handleSubmit} className="space-y-5">
         <label className="block text-sm font-bold text-encre-900">Email
-          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="vous@entreprise.com" className={authInput} /></label>
+          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={lang === "fr" ? "vous@entreprise.com" : "you@company.com"} className={authInput} /></label>
         <button type="submit" disabled={loading} className={authBtn}>{loading ? <><i className="ri-loader-4-line animate-spin" aria-hidden />{t("Envoi…", "Sending…")}</> : t("Envoyer le lien", "Send reset link")}</button>
       </form>
       <p className="mt-6 text-center text-sm"><Link to="/login" className="font-semibold text-azur-600 hover:underline">← {t("Retour à la connexion", "Back to sign in")}</Link></p>

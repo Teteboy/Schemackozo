@@ -4,6 +4,7 @@ import db from "../config/db.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { notFound, badRequest } from "../utils/ApiError.js";
 import { sendInvoiceEmail } from "../services/email.js";
+import { langOf, type Lang } from "../i18n/messages.js";
 
 const createInvoiceSchema = z.object({
   client_id: z.string().uuid(),
@@ -137,74 +138,58 @@ export const downloadInvoice = asyncHandler(async (req: Request, res: Response) 
   const client = await db("clients").where({ id: invoice.client_id }).first();
   const items = await db("invoice_items").where({ invoice_id: id });
 
-  // Simple HTML template for invoice
-  const html = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <title>Invoice ${invoice.number}</title>
-      <style>
-        body { font-family: Arial, sans-serif; margin: 40px; }
-        .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
-        .company { font-size: 24px; font-weight: bold; }
-        .invoice-details { display: flex; justify-content: space-between; margin-bottom: 30px; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; }
-        .total { text-align: right; font-size: 18px; font-weight: bold; }
-      </style>
-    </head>
-    <body>
-      <div class="header">
-        <div class="company">SCHEMACKOZO</div>
-        <div>Professional SaaS Development</div>
-      </div>
+  // Langue : en-tête Accept-Language, sinon ?lang=en|fr, sinon français.
+  const lang: Lang = langOf(req) ?? (String(req.query.lang) === "en" ? "en" : "fr");
+  const t = (fr: string, en: string) => (lang === "fr" ? fr : en);
+  const loc = lang === "fr" ? "fr-FR" : "en-GB";
+  const cur = lang === "fr" ? "FCFA" : "XAF";
+  const num = (n: unknown) => Number(n ?? 0).toLocaleString(loc).replace(/[\u202f\u00a0]/g, " ");
+  const day = (d: unknown) => (d ? new Date(d as string).toLocaleDateString(loc) : "—");
+  const e = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
 
-      <div class="invoice-details">
-        <div>
-          <h3>Bill To:</h3>
-          <p>${client.company_name}</p>
-        </div>
-        <div>
-          <h3>Invoice Details:</h3>
-          <p>Invoice #: ${invoice.number}</p>
-          <p>Date: ${new Date(invoice.created_at).toLocaleDateString()}</p>
-          <p>Due Date: ${invoice.due_date ? new Date(invoice.due_date).toLocaleDateString() : 'N/A'}</p>
-        </div>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Description</th>
-            <th>Quantity</th>
-            <th>Unit Price</th>
-            <th>Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${items.map(item => `
-            <tr>
-              <td>${item.label}${item.description ? `<br><small>${item.description}</small>` : ''}</td>
-              <td>${item.quantity}</td>
-              <td>${item.unit_amount.toLocaleString()} FCFA</td>
-              <td>${item.amount.toLocaleString()} FCFA</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-
-      <div class="total">
-        Total: ${invoice.amount.toLocaleString()} FCFA
-      </div>
-
-      <div style="margin-top: 40px; text-align: center; color: #666;">
-        <p>Thank you for your business!</p>
-        <p>Payment terms: ${invoice.due_date ? `Due by ${new Date(invoice.due_date).toLocaleDateString()}` : 'Upon receipt'}</p>
-      </div>
-    </body>
-    </html>
-  `;
+  const html = `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+  <meta charset="utf-8" />
+  <title>${t("Facture", "Invoice")} ${e(invoice.number)}</title>
+  <style>
+    body { font-family: Inter, Arial, sans-serif; margin: 40px; color: #0B1B33; }
+    .header { text-align: center; border-bottom: 2px solid #0872C8; padding-bottom: 20px; margin-bottom: 30px; }
+    .company { font-size: 24px; font-weight: 800; color: #0872C8; letter-spacing: .04em; }
+    .invoice-details { display: flex; justify-content: space-between; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+    th, td { border: 1px solid #DCE6F2; padding: 8px; text-align: left; }
+    th { background-color: #F4F8FC; }
+    .total { text-align: right; font-size: 18px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="company">SCHEMACKOZO</div>
+    <div>${t("Génie logiciel, IA et cybersécurité", "Software engineering, AI and cybersecurity")}</div>
+  </div>
+  <div class="invoice-details">
+    <div><h3>${t("Facturé à", "Bill to")} :</h3><p>${e(client?.company_name)}</p></div>
+    <div>
+      <h3>${t("Détails de la facture", "Invoice details")} :</h3>
+      <p>${t("Facture n°", "Invoice #")} ${e(invoice.number)}</p>
+      <p>${t("Date", "Date")} : ${day(invoice.created_at)}</p>
+      <p>${t("Échéance", "Due date")} : ${day(invoice.due_date)}</p>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>${t("Description", "Description")}</th><th>${t("Quantité", "Quantity")}</th><th>${t("Prix unitaire", "Unit price")}</th><th>${t("Montant", "Amount")}</th></tr></thead>
+    <tbody>
+      ${items.map((item) => `<tr><td>${e(item.label)}${item.description ? `<br><small>${e(item.description)}</small>` : ""}</td><td>${item.quantity}</td><td>${num(item.unit_amount)} ${cur}</td><td>${num(item.amount)} ${cur}</td></tr>`).join("")}
+    </tbody>
+  </table>
+  <div class="total">${t("Total", "Total")} : ${num(invoice.amount)} ${cur}</div>
+  <div style="margin-top: 40px; text-align: center; color: #6B7A90;">
+    <p>${t("Merci de votre confiance.", "Thank you for your business.")}</p>
+    <p>${t("Conditions de paiement", "Payment terms")} : ${invoice.due_date ? `${t("à régler avant le", "due by")} ${day(invoice.due_date)}` : t("à réception", "upon receipt")}</p>
+  </div>
+</body>
+</html>`;
 
   res.setHeader('Content-Type', 'text/html');
   res.setHeader('Content-Disposition', `attachment; filename="invoice-${invoice.number}.html"`);

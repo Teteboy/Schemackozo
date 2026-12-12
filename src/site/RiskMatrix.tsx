@@ -20,7 +20,7 @@ export function LevelBadge({ score, big }: { score: number; big?: boolean }) {
 export function LevelLegend() {
   const { lang } = useSite();
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-encre-700" aria-label="Légende des niveaux">
+    <ul className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-encre-700" aria-label={lang === "fr" ? "Légende des niveaux" : "Level legend"}>
       {LEVELS.map((l) => (
         <li key={l.n} className="inline-flex items-center gap-1.5">
           <i className={l.icon} style={{ color: l.color }} aria-hidden />

@@ -28,9 +28,9 @@ export function AdminTickets() {
         <Stat label={t("Résolus", "Resolved")} value={all.filter((x) => x.status === "resolved" || x.status === "closed").length} icon="ri-check-double-line" tone="vert" />
       </div>
       <div className="mb-4 flex flex-wrap gap-3"><SearchBox value={q} onChange={setQ} />
-        <SelectBox label="Statut" value={status} onChange={setStatus} options={[{ value: "", label: t("Tous les statuts", "All statuses") }, ...["open", "in_progress", "resolved", "closed"].map((s) => ({ value: s, label: s }))]} />
-        <SelectBox label="Priorité" value={priority} onChange={setPriority} options={[{ value: "", label: t("Toutes priorités", "All priorities") }, ...["urgent", "high", "medium", "low"].map((s) => ({ value: s, label: s }))]} />
-        <SelectBox label="Responsable" value={mine} onChange={setMine} options={[{ value: "", label: t("Tous les responsables", "All owners") }, ...(team.data ?? []).map((u) => ({ value: u.id, label: u.full_name }))]} /></div>
+        <SelectBox label={t("Statut", "Status")} value={status} onChange={setStatus} options={[{ value: "", label: t("Tous les statuts", "All statuses") }, ...["open", "in_progress", "resolved", "closed"].map((s) => ({ value: s, label: s }))]} />
+        <SelectBox label={t("Priorité", "Priority")} value={priority} onChange={setPriority} options={[{ value: "", label: t("Toutes priorités", "All priorities") }, ...["urgent", "high", "medium", "low"].map((s) => ({ value: s, label: s }))]} />
+        <SelectBox label={t("Responsable", "Owner")} value={mine} onChange={setMine} options={[{ value: "", label: t("Tous les responsables", "All owners") }, ...(team.data ?? []).map((u) => ({ value: u.id, label: u.full_name }))]} /></div>
       <Card pad={false}><Async state={st}>{() => <DataTable rows={rows} onRowClick={(r) => nav(`/admin/tickets/${r.id}`)} columns={[
         { key: "subject", header: t("Sujet", "Subject"), sort: (r) => r.subject, render: (r) => <span className="font-semibold text-encre-900">{r.subject}</span> },
         { key: "client", header: "Client", render: (r) => cname(r.client_id) },

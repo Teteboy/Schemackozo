@@ -54,7 +54,7 @@ function LoginForm() {
       {error && <Alert tone="error">{error}</Alert>}
       <form onSubmit={handleSubmit} className="space-y-5">
         <label className="block text-sm font-bold text-encre-900">Email
-          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="vous@entreprise.com" className={authInput} />
+          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={lang === "fr" ? "vous@entreprise.com" : "you@company.com"} className={authInput} />
         </label>
         <div>
           <div className="flex items-center justify-between"><label htmlFor="pw" className="text-sm font-bold text-encre-900">{t("Mot de passe", "Password")}</label><Link to="/forgot-password" className="text-sm font-semibold text-azur-600 hover:underline">{t("Mot de passe oublié ?", "Forgot password?")}</Link></div>

@@ -90,7 +90,7 @@ export default function AdminInvoices() {
         <Stat label={t("En retard", "Overdue")} value={f.money(sum(["overdue"]) + late.filter((i) => i.status === "sent").reduce((a, i) => a + i.amount, 0))} icon="ri-alarm-warning-line" tone="rouge" hint={`${late.length} ${t("factures", "invoices")}`} />
         <Stat label={t("Brouillons", "Drafts")} value={all.filter((i) => i.status === "draft").length} icon="ri-draft-line" tone="gris" />
       </div>
-      <div className="mb-4 flex flex-wrap gap-3"><SearchBox value={q} onChange={setQ} /><SelectBox label="Statut" value={status} onChange={setStatus} options={[{ value: "", label: t("Tous les statuts", "All statuses") }, ...["draft", "sent", "paid", "overdue"].map((s) => ({ value: s, label: s }))]} /></div>
+      <div className="mb-4 flex flex-wrap gap-3"><SearchBox value={q} onChange={setQ} /><SelectBox label={t("Statut", "Status")} value={status} onChange={setStatus} options={[{ value: "", label: t("Tous les statuts", "All statuses") }, ...["draft", "sent", "paid", "overdue"].map((s) => ({ value: s, label: s }))]} /></div>
       <Card pad={false}><Async state={st}>{() => <DataTable rows={rows} onRowClick={(r) => setView(r.id)} columns={[
         { key: "number", header: "N°", sort: (r) => r.number, render: (r) => <span className="font-semibold text-encre-900">{r.number}</span> },
         { key: "client", header: "Client", sort: (r) => cname(r.client_id), render: (r) => cname(r.client_id) },

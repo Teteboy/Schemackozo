@@ -7,6 +7,7 @@ import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from ".
 import { badRequest, unauthorized, notFound } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { sendWelcomeEmail, sendPasswordResetEmail } from "../services/email.js";
+import { langOf } from "../i18n/messages.js";
 import crypto from "crypto";
 
 const registerSchema = z.object({
@@ -60,7 +61,7 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
     industry: data.industry || null,
   });
 
-  await sendWelcomeEmail(user.email, user.full_name, oneTimePassword);
+  await sendWelcomeEmail(user.email, user.full_name, oneTimePassword, langOf(req));
 
   res.status(201).json({
     success: true,
@@ -209,7 +210,7 @@ export const forgotPassword = asyncHandler(async (req: Request, res: Response) =
     });
 
   const resetUrl = `${env.CLIENT_URL}/reset-password?token=${resetToken}`;
-  await sendPasswordResetEmail(user.email, user.full_name, resetUrl);
+  await sendPasswordResetEmail(user.email, user.full_name, resetUrl, langOf(req));
 
   return res.json({ success: true, message: "If an account exists, a reset email has been sent." });
 });

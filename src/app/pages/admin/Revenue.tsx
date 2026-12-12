@@ -3,7 +3,7 @@ import { Async, Card, DataTable, Empty, PageHeader, Stat, StatusPill, useFetch, 
 import { BarChart, Donut, LineChart } from "../../charts";
 
 export default function AdminRevenue() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   const inv = useFetch<any[]>("/invoices");
   const clients = useFetch<any[]>("/clients");
@@ -22,7 +22,7 @@ export default function AdminRevenue() {
     const plans = Object.entries((clients.data ?? []).filter((c) => c.status === "active").reduce((a: Record<string, number>, c) => ({ ...a, [c.plan]: (a[c.plan] ?? 0) + c.mrr }), {})).map(([label, value]) => ({ label, value: value as number }));
     return { months, billed, paid, aging, byClient, plans, unpaid };
   }, [inv.data, clients.data]);
-  const labels = m.months.map((k) => new Intl.DateTimeFormat("fr-FR", { month: "short" }).format(new Date(k + "-01")));
+  const labels = m.months.map((k) => new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { month: "short" }).format(new Date(k + "-01")));
   return (
     <>
       <PageHeader title={t("Revenus", "Revenue")} sub={t("Facturation, encaissements, créances et revenu récurrent.", "Billing, collections, receivables and recurring revenue.")} />

@@ -7,7 +7,7 @@ import { Avatar, Async, Button, Card, Dl, Empty, FormModal, inputCls, Modal, Pil
 
 /* ───────── Facture ───────── */
 export function InvoiceModal({ id, onClose, onChanged, canManage }: { id: string | null; onClose: () => void; onChanged?: () => void; canManage?: boolean }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   const st = useFetch<any>(id ? `/invoices/${id}` : null);
   const clients = useFetch<any[]>(id && canManage ? "/clients" : null);
@@ -55,7 +55,7 @@ export function InvoiceModal({ id, onClose, onChanged, canManage }: { id: string
 
 /* ───────── Fil de discussion d'un ticket ───────── */
 export function TicketThread({ id, staff, backTo }: { id: string; staff?: boolean; backTo: string }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   const nav = useNavigate();
   const { user } = useAuth();
@@ -113,8 +113,8 @@ export function TicketThread({ id, staff, backTo }: { id: string; staff?: boolea
           <Card title={t("Actions", "Actions")}>
             <div className="space-y-3">
               {staff && <>
-                <label className="block text-sm font-semibold text-encre-900">{t("Statut", "Status")}<select className={inputCls} value={tk.status} onChange={(e) => patch({ status: e.target.value }, t("Statut mis à jour", "Status updated"))}>{["open", "in_progress", "resolved", "closed"].map((s) => <option key={s} value={s}>{STATUS[s].fr}</option>)}</select></label>
-                <label className="block text-sm font-semibold text-encre-900">{t("Priorité", "Priority")}<select className={inputCls} value={tk.priority} onChange={(e) => patch({ priority: e.target.value }, t("Priorité mise à jour", "Priority updated"))}>{["low", "medium", "high", "urgent"].map((s) => <option key={s} value={s}>{STATUS[s].fr}</option>)}</select></label>
+                <label className="block text-sm font-semibold text-encre-900">{t("Statut", "Status")}<select className={inputCls} value={tk.status} onChange={(e) => patch({ status: e.target.value }, t("Statut mis à jour", "Status updated"))}>{["open", "in_progress", "resolved", "closed"].map((s) => <option key={s} value={s}>{STATUS[s][lang]}</option>)}</select></label>
+                <label className="block text-sm font-semibold text-encre-900">{t("Priorité", "Priority")}<select className={inputCls} value={tk.priority} onChange={(e) => patch({ priority: e.target.value }, t("Priorité mise à jour", "Priority updated"))}>{["low", "medium", "high", "urgent"].map((s) => <option key={s} value={s}>{STATUS[s][lang]}</option>)}</select></label>
                 <label className="block text-sm font-semibold text-encre-900">{t("Assigné à", "Assigned to")}<select className={inputCls} value={tk.assigned_to ?? ""} onChange={(e) => patch({ assigned_to: e.target.value }, t("Assignation mise à jour", "Assignment updated"))}><option value="">—</option>{team.data?.map((u) => <option key={u.id} value={u.id}>{u.full_name}</option>)}</select></label>
               </>}
               {!staff && tk.status !== "closed" && <Button variant="secondary" className="w-full" icon="ri-check-line" onClick={async () => { if (await confirm(t("Fermer ce ticket ?", "Close this ticket?"), false)) patch({ status: "closed" }, t("Ticket fermé", "Ticket closed")); }}>{t("Fermer le ticket", "Close ticket")}</Button>}
@@ -130,7 +130,7 @@ export function TicketThread({ id, staff, backTo }: { id: string; staff?: boolea
 
 /* ───────── Journal d'un projet ───────── */
 export function ProjectTimeline({ updates }: { updates: any[] }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   if (!updates?.length) return <Empty icon="ri-time-line" title={t("Aucune mise à jour", "No updates yet")} text={t("Les avancées du projet apparaîtront ici.", "Project progress will appear here.")} />;
   return (
@@ -149,7 +149,7 @@ export function StageTracker({ stage }: { stage: string }) {
   const { lang } = useT();
   const i = STAGES.indexOf(stage);
   return (
-    <ol className="flex items-center gap-1 overflow-x-auto" aria-label="Étapes">
+    <ol className="flex items-center gap-1 overflow-x-auto" aria-label={lang === "fr" ? "Étapes" : "Stages"}>
       {STAGES.map((s, k) => (
         <li key={s} className="flex flex-1 items-center gap-1" aria-current={k === i ? "step" : undefined}>
           <span className={`flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-xs font-bold ${k < i ? "bg-azur-600 text-white" : k === i ? "bg-azur-600 text-white ring-4 ring-azur-100" : "bg-azur-50 text-azur-800"}`}>{k < i ? <i className="ri-check-line" aria-hidden /> : k + 1}</span>
@@ -165,7 +165,7 @@ export function StageTracker({ stage }: { stage: string }) {
 const KINDS = ["livrable", "document", "maquette", "contrat", "autre"];
 const kindIcon: Record<string, string> = { livrable: "ri-package-line", document: "ri-file-text-line", maquette: "ri-pencil-ruler-2-line", contrat: "ri-file-shield-2-line", autre: "ri-attachment-2" };
 export function FilesPanel({ projectId, staff, rows, reload }: { projectId?: string; staff?: boolean; rows: any[]; reload: () => void }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   const { run } = useAction();
   const { confirm, node } = useConfirm();
@@ -200,7 +200,7 @@ export function FilesPanel({ projectId, staff, rows, reload }: { projectId?: str
 
 
 function UploadModal({ open, onClose, projectId, onDone }: { open: boolean; onClose: () => void; projectId?: string; onDone: () => void }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { run, busy } = useAction();
   const [mode, setMode] = useState<"file" | "link">("file");
   const [file, setFile] = useState<File | null>(null);
@@ -236,7 +236,7 @@ function UploadModal({ open, onClose, projectId, onDone }: { open: boolean; onCl
 
 /* ───────── Profil et sécurité ───────── */
 export function ProfilePanel() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   const { updateUser } = useAuth();
   const { push } = useToast();
@@ -295,7 +295,7 @@ export function ProfilePanel() {
 
 /* ───────── Notifications ───────── */
 export function NotificationsPanel() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   const st = useFetch<any[]>("/notifications");
   const { run } = useAction();

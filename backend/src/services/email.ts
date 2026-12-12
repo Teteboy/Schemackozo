@@ -1,3 +1,4 @@
+import type { Lang } from "../i18n/messages.js";
 import nodemailer from "nodemailer";
 import { env } from "../config/env.js";
 
@@ -50,168 +51,69 @@ export const sendEmail = async (options: {
   });
 };
 
-export const sendWelcomeEmail = async (to: string, name: string, otp?: string) => {
-  const clientUrl = env.CLIENT_URL || "https://schemackozo.com";
+const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
 
-  return sendEmail({
-    to,
-    subject: "Welcome to Schemackozo!",
-    html: `
-      <div style="font-family: 'Space Grotesk', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%); border-radius: 16px; overflow: hidden;">
-        <div style="padding: 40px 30px;">
-          <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #00E5FF; font-size: 28px; font-weight: 700; margin: 0 0 10px 0; letter-spacing: -0.5px;">Welcome to Schemackozo</h1>
-            <div style="width: 60px; height: 2px; background: linear-gradient(90deg, #00E5FF, #00B4D8); margin: 0 auto;"></div>
-          </div>
-          
-          <p style="color: #a0a0b0; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">Hi ${name},</p>
-          <p style="color: #c0c0d0; font-size: 15px; line-height: 1.6; margin: 0 0 20px 0;">Thank you for joining Schemackozo. Your account has been created successfully.</p>
-          <p style="color: #c0c0d0; font-size: 15px; line-height: 1.6; margin: 0 0 30px 0;">Your account is currently pending activation. You will receive your login credentials once your project is activated by our team.</p>
+type Copy = { subject: string; title: string; paras: string[]; cta?: { label: string; url: string }; note?: string };
 
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${clientUrl}/login"
-               style="display: inline-block; background: linear-gradient(135deg, #00E5FF 0%, #00B4D8 100%); color: #0a0a0f; padding: 14px 32px;
-                      text-decoration: none; border-radius: 50px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 20px rgba(0, 229, 255, 0.3);">
-              Log in to your account
-            </a>
-          </div>
+/** Un bloc de courriel dans une langue. */
+const block = (c: Copy) => `
+  <h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;color:#0B1B33;">${c.title}</h1>
+  ${c.paras.map((p) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#33415C;">${p}</p>`).join("")}
+  ${c.cta ? `<p style="margin:22px 0;"><a href="${esc(c.cta.url)}" style="display:inline-block;background:#0872C8;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 24px;border-radius:8px;">${c.cta.label}</a></p>` : ""}
+  ${c.note ? `<p style="margin:0;font-size:13px;line-height:1.5;color:#6B7A90;">${c.note}</p>` : ""}`;
 
-          <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 40px; padding-top: 30px; text-align: center;">
-            <p style="color: #808090; font-size: 13px; margin: 0;">We're excited to have you on board!</p>
-            <p style="color: #606070; font-size: 12px; margin: 8px 0 0 0;">The Schemackozo Team</p>
-          </div>
-        </div>
-      </div>
-    `,
-    text: `Hi ${name}, Welcome to Schemackozo! Your account has been created successfully. Your account is pending activation. Log in at: ${clientUrl}/login`,
-  });
+/** Gabarit clair de la marque. Langue connue : un seul bloc ; sinon français puis anglais. */
+const compose = (fr: Copy, en: Copy, lang?: Lang) => {
+  const blocks = lang === "fr" ? [fr] : lang === "en" ? [en] : [fr, en];
+  const html = `<div style="background:#F4F8FC;padding:24px 12px;font-family:Inter,Arial,sans-serif;">
+    <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #DCE6F2;border-radius:14px;overflow:hidden;">
+      <div style="padding:18px 28px;border-bottom:1px solid #DCE6F2;font-weight:800;letter-spacing:.04em;color:#0872C8;">SCHEMACKOZO</div>
+      <div style="padding:28px;">${blocks.map(block).join('<hr style="border:none;border-top:1px solid #DCE6F2;margin:26px 0;" />')}</div>
+      <div style="padding:16px 28px;background:#F4F8FC;font-size:12px;color:#6B7A90;">SCHEMACKOZO · Yaoundé, Cameroun · info@schemackozo.com</div>
+    </div></div>`;
+  const stripped = (c: Copy) => [c.title, ...c.paras, c.cta ? `${c.cta.label}: ${c.cta.url}` : "", c.note ?? ""].filter(Boolean).join("\n").replace(/<[^>]+>/g, "");
+  return { subject: blocks.map((b) => b.subject).join(" / "), html, text: blocks.map(stripped).join("\n\n---\n\n") };
 };
 
-export const sendPasswordResetEmail = async (to: string, name: string, resetUrl: string) => {
-  return sendEmail({
-    to,
-    subject: "Password Reset Request",
-    html: `
-      <div style="font-family: 'Space Grotesk', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%); border-radius: 16px; overflow: hidden;">
-        <div style="padding: 40px 30px;">
-          <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #00E5FF; font-size: 28px; font-weight: 700; margin: 0 0 10px 0; letter-spacing: -0.5px;">Password Reset</h1>
-            <div style="width: 60px; height: 2px; background: linear-gradient(90deg, #00E5FF, #00B4D8); margin: 0 auto;"></div>
-          </div>
-          
-          <p style="color: #a0a0b0; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">Hi ${name},</p>
-          <p style="color: #c0c0d0; font-size: 15px; line-height: 1.6; margin: 0 0 30px 0;">We received a request to reset your password. Click the button below to set a new password:</p>
-        
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${resetUrl}" 
-               style="display: inline-block; background: linear-gradient(135deg, #00E5FF 0%, #00B4D8 100%); color: #0a0a0f; padding: 14px 32px; 
-                      text-decoration: none; border-radius: 50px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 20px rgba(0, 229, 255, 0.3);">
-              Reset Password
-            </a>
-          </div>
-        
-          <p style="color: #808090; font-size: 14px; text-align: center; margin: 30px 0;">This link will expire in 1 hour for security reasons.</p>
-        
-          <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 30px; padding-top: 25px; text-align: center;">
-            <p style="color: #606070; font-size: 12px; margin: 0;">If you didn't request this, you can safely ignore this email.</p>
-          </div>
-        </div>
-      </div>
-    `,
-    text: `Hi ${name}, Reset your password here: ${resetUrl} (expires in 1 hour)`,
-  });
+export const sendWelcomeEmail = async (to: string, name: string, _otp?: string, lang?: Lang) => {
+  const url = `${env.CLIENT_URL || "https://schemackozo.com"}/login`;
+  const n = esc(name);
+  const m = compose(
+    { subject: "Bienvenue chez SCHEMACKOZO", title: "Bienvenue chez SCHEMACKOZO", paras: [`Bonjour ${n},`, "Votre compte a bien été créé. Il sera activé par notre équipe avec votre projet ; vous recevrez alors vos accès."], cta: { label: "Accéder à mon espace", url } },
+    { subject: "Welcome to SCHEMACKOZO", title: "Welcome to SCHEMACKOZO", paras: [`Hello ${n},`, "Your account has been created. Our team will activate it with your project, and you will then receive your access."], cta: { label: "Go to my space", url } },
+    lang,
+  );
+  return sendEmail({ to, ...m });
 };
 
-export const sendTicketReplyEmail = async (
-  to: string,
-  ticketSubject: string,
-  replyMessage: string,
-  authorName: string,
-  ticketId: string
-) => {
-  const clientUrl = env.CLIENT_URL || "https://schemackozo.com";
-  const ticketUrl = `${clientUrl}/dashboard/tickets`;
-
-  return sendEmail({
-    to,
-    subject: `Re: ${ticketSubject}`,
-    html: `
-      <div style="font-family: 'Space Grotesk', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%); border-radius: 16px; overflow: hidden;">
-        <div style="padding: 40px 30px;">
-          <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #00E5FF; font-size: 28px; font-weight: 700; margin: 0 0 10px 0; letter-spacing: -0.5px;">Ticket Updated</h1>
-            <div style="width: 60px; height: 2px; background: linear-gradient(90deg, #00E5FF, #00B4D8); margin: 0 auto;"></div>
-          </div>
-          
-          <p style="color: #a0a0b0; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">Hi there,</p>
-          <p style="color: #c0c0d0; font-size: 15px; line-height: 1.6; margin: 0 0 20px 0;"><strong style="color: #00E5FF;">${authorName}</strong> has replied to your ticket: <strong style="color: #ffffff;">${ticketSubject}</strong></p>
-        
-          <div style="background: rgba(0, 229, 255, 0.08); padding: 20px; border-left: 4px solid #00E5FF; border-radius: 8px; margin: 25px 0;">
-            <p style="margin: 0; color: #c0c0d0; font-size: 15px; line-height: 1.6;">${replyMessage}</p>
-          </div>
-        
-          <p style="color: #c0c0d0; font-size: 15px; line-height: 1.6; margin: 0 0 25px 0;">You can view the full conversation here:</p>
-          
-          <div style="text-align: center; margin: 25px 0;">
-            <a href="${ticketUrl}" style="display: inline-block; background: linear-gradient(135deg, #00E5FF 0%, #00B4D8 100%); color: #0a0a0f; padding: 14px 32px; text-decoration: none; border-radius: 50px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 20px rgba(0, 229, 255, 0.3);">
-              View Ticket
-            </a>
-          </div>
-        
-          <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 30px; padding-top: 25px; text-align: center;">
-            <p style="color: #606070; font-size: 12px; margin: 0;">This is an automated notification from Schemackozo.</p>
-          </div>
-        </div>
-      </div>
-    `,
-    text: `${authorName} replied to your ticket "${ticketSubject}":\n\n${replyMessage}\n\nView it here: ${ticketUrl}`,
-  });
+export const sendPasswordResetEmail = async (to: string, name: string, resetUrl: string, lang?: Lang) => {
+  const n = esc(name);
+  const m = compose(
+    { subject: "Réinitialisation du mot de passe", title: "Réinitialiser votre mot de passe", paras: [`Bonjour ${n},`, "Nous avons reçu une demande de réinitialisation de votre mot de passe. Ce lien est valable 1 heure."], cta: { label: "Choisir un nouveau mot de passe", url: resetUrl }, note: "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message." },
+    { subject: "Password reset", title: "Reset your password", paras: [`Hello ${n},`, "We received a request to reset your password. This link is valid for 1 hour."], cta: { label: "Choose a new password", url: resetUrl }, note: "If you did not request this, you can ignore this message." },
+    lang,
+  );
+  return sendEmail({ to, ...m });
 };
 
-export const sendInvoiceEmail = async (
-  to: string, 
-  invoiceNumber: string, 
-  amount: number,
-  dueDate: string,
-  downloadUrl: string
-) => {
-  return sendEmail({
-    to,
-    subject: `Invoice ${invoiceNumber} from Schemackozo`,
-    html: `
-      <div style="font-family: 'Space Grotesk', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%); border-radius: 16px; overflow: hidden;">
-        <div style="padding: 40px 30px;">
-          <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #00E5FF; font-size: 28px; font-weight: 700; margin: 0 0 10px 0; letter-spacing: -0.5px;">Invoice Ready</h1>
-            <div style="width: 60px; height: 2px; background: linear-gradient(90deg, #00E5FF, #00B4D8); margin: 0 auto;"></div>
-          </div>
-          
-          <p style="color: #a0a0b0; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">Hi there,</p>
-          <p style="color: #c0c0d0; font-size: 15px; line-height: 1.6; margin: 0 0 30px 0;">Your invoice <strong style="color: #ffffff;">${invoiceNumber}</strong> has been generated.</p>
-        
-          <div style="background: rgba(0, 229, 255, 0.08); padding: 25px; border-radius: 12px; margin: 25px 0; border: 1px solid rgba(0, 229, 255, 0.2);">
-            <p style="margin: 0 0 12px 0; color: #a0a0b0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Invoice Details</p>
-            <p style="margin: 8px 0; color: #c0c0d0; font-size: 15px;"><strong style="color: #00E5FF;">Invoice Number:</strong> ${invoiceNumber}</p>
-            <p style="margin: 8px 0; color: #c0c0d0; font-size: 15px;"><strong style="color: #00E5FF;">Amount Due:</strong> ${amount.toLocaleString()} FCFA</p>
-            <p style="margin: 8px 0; color: #c0c0d0; font-size: 15px;"><strong style="color: #00E5FF;">Due Date:</strong> ${dueDate}</p>
-          </div>
-        
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${downloadUrl}" 
-               style="display: inline-block; background: linear-gradient(135deg, #00E5FF 0%, #00B4D8 100%); color: #0a0a0f; padding: 14px 32px; 
-                      text-decoration: none; border-radius: 50px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 20px rgba(0, 229, 255, 0.3);">
-              Download Invoice
-            </a>
-          </div>
-        
-          <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 30px; padding-top: 25px; text-align: center;">
-            <p style="color: #808090; font-size: 13px; margin: 0;">Thank you for your business!</p>
-            <p style="color: #606070; font-size: 12px; margin: 8px 0 0 0;">Schemackozo Team</p>
-          </div>
-        </div>
-      </div>
-    `,
-    text: `Your invoice ${invoiceNumber} for ${amount.toLocaleString()} FCFA is due on ${dueDate}.\nDownload: ${downloadUrl}`,
-  });
+export const sendTicketReplyEmail = async (to: string, ticketSubject: string, replyMessage: string, authorName: string, _ticketId: string, lang?: Lang) => {
+  const url = `${env.CLIENT_URL || "https://schemackozo.com"}/dashboard/tickets`;
+  const a = esc(authorName), s = esc(ticketSubject), r = esc(replyMessage).replace(/\n/g, "<br/>");
+  const m = compose(
+    { subject: `Re : ${ticketSubject}`, title: "Réponse à votre ticket", paras: [`<strong>${a}</strong> a répondu à votre ticket « ${s} » :`, `<span style="display:block;border-left:4px solid #0872C8;background:#F4F8FC;padding:12px 14px;border-radius:6px;">${r}</span>`], cta: { label: "Voir le ticket", url } },
+    { subject: `Re: ${ticketSubject}`, title: "Reply to your ticket", paras: [`<strong>${a}</strong> replied to your ticket "${s}":`, `<span style="display:block;border-left:4px solid #0872C8;background:#F4F8FC;padding:12px 14px;border-radius:6px;">${r}</span>`], cta: { label: "View ticket", url } },
+    lang,
+  );
+  return sendEmail({ to, ...m });
 };
 
+export const sendInvoiceEmail = async (to: string, invoiceNumber: string, amount: number, dueDate: string, downloadUrl: string, lang?: Lang) => {
+  const num = esc(invoiceNumber), due = esc(dueDate);
+  const fcfa = `${Number(amount).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")} FCFA`;
+  const m = compose(
+    { subject: `Facture ${invoiceNumber} — SCHEMACKOZO`, title: "Votre facture est disponible", paras: [`Facture <strong>${num}</strong> : ${fcfa}, échéance ${due}.`], cta: { label: "Voir et régler la facture", url: downloadUrl } },
+    { subject: `Invoice ${invoiceNumber} — SCHEMACKOZO`, title: "Your invoice is ready", paras: [`Invoice <strong>${num}</strong>: ${fcfa.replace("FCFA", "XAF")}, due ${due}.`], cta: { label: "View and pay the invoice", url: downloadUrl } },
+    lang,
+  );
+  return sendEmail({ to, ...m });
+};

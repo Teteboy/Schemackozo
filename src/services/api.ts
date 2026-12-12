@@ -25,6 +25,11 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  // Langue de l'interface : le serveur répond (erreurs, notifications, e-mails, PDF) dans cette langue.
+  try {
+    const lang = localStorage.getItem("schm_site_lang") === "en" ? "en" : "fr";
+    if (config.headers) config.headers["Accept-Language"] = lang;
+  } catch { /* stockage indisponible : le serveur garde sa langue par défaut */ }
   return config;
 });
 

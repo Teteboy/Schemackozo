@@ -41,7 +41,7 @@ function RegisterForm() {
         <label className="block text-sm font-bold text-encre-900">{t("Nom complet", "Full name")}
           <input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Jean Dupont" className={authInput} /></label>
         <label className="block text-sm font-bold text-encre-900">Email
-          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="vous@entreprise.com" className={authInput} /></label>
+          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={lang === "fr" ? "vous@entreprise.com" : "you@company.com"} className={authInput} /></label>
         <div>
           <label htmlFor="rpw" className="text-sm font-bold text-encre-900">{t("Mot de passe", "Password")}</label>
           <div className="relative">

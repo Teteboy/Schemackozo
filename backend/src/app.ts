@@ -4,6 +4,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorMiddleware.js";
+import { i18nMiddleware } from "./middleware/i18nMiddleware.js";
 
 import authRoutes from "./routes/auth.ts";
 import userRoutes from "./routes/users.ts";
@@ -44,6 +45,7 @@ app.use(rateLimit({
 
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use(i18nMiddleware);
 
 // Health check
 app.get("/health", (_req, res) => {

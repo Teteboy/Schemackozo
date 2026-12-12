@@ -160,7 +160,7 @@ export default function HeroStage() {
           <div style={{ ...pct(HUB), transformStyle: "preserve-3d" }} className="absolute">
             <div style={{ transform: "translate(-50%,10px) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)) translateZ(10px)" }} className="absolute flex items-center gap-2 whitespace-nowrap rounded-xl border border-azur-100 bg-white px-2.5 py-1.5 shadow-n2">
               <img src={LOGO} alt="" className="h-6 w-6 rounded object-cover" />
-              <div className="leading-tight"><p className="font-manrope text-[11px] font-extrabold text-encre-900">SCHEMACKOZO</p><p className="font-mono text-[9px] uppercase tracking-wider text-azur-700">Yaoundé · Cameroun</p></div>
+              <div className="leading-tight"><p className="font-manrope text-[11px] font-extrabold text-encre-900">SCHEMACKOZO</p><p className="font-mono text-[9px] uppercase tracking-wider text-azur-700">Yaoundé · {fr ? "Cameroun" : "Cameroon"}</p></div>
             </div>
           </div>
         </div>

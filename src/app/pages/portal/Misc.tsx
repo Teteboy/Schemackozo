@@ -34,7 +34,7 @@ export function PortalHelp() {
           <Card title={t("Nous contacter", "Contact us")}>
             <ul className="space-y-3 text-sm"><li className="flex items-center gap-3"><i className="ri-customer-service-2-line text-xl text-azur-600" aria-hidden /><Link to="/dashboard/tickets?new=1" className="font-semibold text-azur-700 hover:underline">{t("Ouvrir un ticket", "Open a ticket")}</Link></li>
               <li className="flex items-center gap-3"><i className="ri-mail-line text-xl text-azur-600" aria-hidden /><a href="mailto:info@schemackozo.com" className="font-semibold text-azur-700 hover:underline">info@schemackozo.com</a></li>
-              <li className="flex items-center gap-3"><i className="ri-map-pin-line text-xl text-azur-600" aria-hidden /><span>Yaoundé, Cameroun</span></li></ul>
+              <li className="flex items-center gap-3"><i className="ri-map-pin-line text-xl text-azur-600" aria-hidden /><span>{t("Yaoundé, Cameroun", "Yaoundé, Cameroon")}</span></li></ul>
           </Card>
           <Card title={t("Délais de réponse", "Response times")}><ul className="space-y-2 text-sm text-encre-700"><li>{t("Urgent : sous 4 h ouvrées", "Urgent: within 4 business hours")}</li><li>{t("Haute : sous 1 jour ouvré", "High: within 1 business day")}</li><li>{t("Normale : sous 2 jours ouvrés", "Normal: within 2 business days")}</li></ul></Card>
         </div>

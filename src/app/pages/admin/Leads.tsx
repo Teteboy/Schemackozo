@@ -6,7 +6,7 @@ import { Async, Avatar, Button, Card, DataTable, Drawer, Dl, Empty, exportCsv, F
 const COLS = ["new", "contacted", "proposal", "won", "lost"];
 
 export function NotesPanel({ type, id }: { type: "lead" | "client" | "project"; id: string }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   const st = useFetch<any[]>(`/os/notes?entity_type=${type}&entity_id=${id}`);
   const { run, busy } = useAction();
@@ -26,7 +26,7 @@ export function NotesPanel({ type, id }: { type: "lead" | "client" | "project"; 
 }
 
 export function LeadsBoard({ basePath = "/admin" }: { basePath?: string }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   const [params, setParams] = useSearchParams();
   const st = useFetch<any[]>("/leads");
@@ -62,7 +62,7 @@ export function LeadsBoard({ basePath = "/admin" }: { basePath?: string }) {
                     {l.service_interest && <p className="mt-2 text-xs text-azur-800">{l.service_interest}</p>}
                     <div className="mt-2 flex items-center justify-between text-xs text-encre-500"><span>{f.ago(l.created_at)}</span>{l.budget && <span className="font-semibold">{l.budget}</span>}</div>
                     <label className="sr-only" htmlFor={`m-${l.id}`}>{t("Déplacer vers", "Move to")}</label>
-                    <select id={`m-${l.id}`} onClick={(e) => e.stopPropagation()} value={l.status} onChange={(e) => setStatus(l, e.target.value)} className="mt-2 w-full rounded border border-trait bg-white py-1 text-xs md:hidden">{COLS.map((x) => <option key={x} value={x}>{STATUS[x].fr}</option>)}</select>
+                    <select id={`m-${l.id}`} onClick={(e) => e.stopPropagation()} value={l.status} onChange={(e) => setStatus(l, e.target.value)} className="mt-2 w-full rounded border border-trait bg-white py-1 text-xs md:hidden">{COLS.map((x) => <option key={x} value={x}>{STATUS[x][lang]}</option>)}</select>
                   </li>))}
                   {items.length === 0 && <li className="rounded-xl border border-dashed border-trait-fort p-4 text-center text-xs text-encre-500">{t("Déposez une carte ici", "Drop a card here")}</li>}</ul>
               </div>
@@ -84,7 +84,7 @@ export function LeadsBoard({ basePath = "/admin" }: { basePath?: string }) {
           <Dl items={[["E-mail", <a className="text-azur-700" href={`mailto:${sel.email}`}>{sel.email}</a>], [t("Téléphone", "Phone"), sel.phone], [t("Organisation", "Company"), sel.company], ["Service", sel.service_interest], ["Budget", sel.budget], [t("Reçu", "Received"), f.dateTime(sel.created_at)], [t("Client lié", "Linked client"), sel.converted_client_id ? t("Oui", "Yes") : t("Non", "No")]]} />
           {sel.message && <div><p className="text-xs font-semibold uppercase tracking-wide text-encre-500">Message</p><p className="mt-1 whitespace-pre-line rounded-xl bg-brume p-4 text-sm text-encre-900">{sel.message}</p></div>}
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-semibold text-encre-900">{t("Statut", "Status")}<select className={inputCls} value={sel.status} onChange={(e) => setStatus(sel, e.target.value)}>{COLS.map((x) => <option key={x} value={x}>{STATUS[x].fr}</option>)}</select></label>
+            <label className="block text-sm font-semibold text-encre-900">{t("Statut", "Status")}<select className={inputCls} value={sel.status} onChange={(e) => setStatus(sel, e.target.value)}>{COLS.map((x) => <option key={x} value={x}>{STATUS[x][lang]}</option>)}</select></label>
             <label className="block text-sm font-semibold text-encre-900">{t("Responsable", "Owner")}<select className={inputCls} value={sel.assigned_to ?? ""} onChange={async (e) => { if (await run(() => api.patch(`/leads/${sel.id}`, { assigned_to: e.target.value }), t("Responsable mis à jour", "Owner updated"))) { setSel({ ...sel, assigned_to: e.target.value || null }); st.reload(); } }}><option value="">—</option>{team.data?.map((u) => <option key={u.id} value={u.id}>{u.full_name}</option>)}</select></label>
           </div>
           {sel.assigned_to && <p className="text-xs text-encre-500">{t("Suivi par", "Handled by")} {assignee(sel.assigned_to)}</p>}
