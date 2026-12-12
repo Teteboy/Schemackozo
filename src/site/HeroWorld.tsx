@@ -6,10 +6,10 @@ import { LOGO } from "./content";
 
 /** Carte du monde pointillée : Yaoundé au centre, nos expertises reliées au reste du monde. */
 const VB = { x: 110, y: 92, w: 850, h: 312 };
-const HUB = CITIES.yaounde;
+export const HUB = CITIES.yaounde;
 
-type Node = { anchor?: "left"; dfr: string; den: string; id: string; city: keyof typeof CITIES; icon: string; fr: string; en: string; to: string; tone: string };
-const NODES: Node[] = [
+export type Node = { anchor?: "left"; dfr: string; den: string; id: string; city: keyof typeof CITIES; icon: string; fr: string; en: string; to: string; tone: string };
+export const NODES: Node[] = [
   { id: "saas", dfr: 'Plateformes multi-clients conçues, hébergées et exploitées avec vous.', den: 'Multi-tenant platforms designed, hosted and run with you.', city: "paris", icon: "ri-cloud-line", fr: "SaaS", en: "SaaS", to: "/services", tone: "#0872C8" },
   { id: "fintech", dfr: 'Paiement mobile (Orange Money, MTN MoMo), facturation et portefeuilles.', den: 'Mobile money (Orange Money, MTN MoMo), invoicing and wallets.', city: "newyork", icon: "ri-bank-card-line", fr: "Fintech", en: "Fintech", to: "/solutions", tone: "#1F9D6B" },
   { id: "ia", dfr: 'Assistants, extraction de documents et automatisations branchés sur vos données.', den: 'Assistants, document extraction and automations wired to your data.', city: "sanfran", icon: "ri-sparkling-2-line", fr: "IA appliquée", en: "Applied AI", to: "/services", tone: "#7C5CD6" },
@@ -19,9 +19,9 @@ const NODES: Node[] = [
   { anchor: "left", id: "solutions", dfr: 'Un besoin hors catalogue ? Nous le cadrons, le chiffrons et le livrons.', den: 'Needs beyond the catalogue? We scope, price and deliver it.', city: "tokyo", icon: "ri-puzzle-2-line", fr: "Solutions sur mesure", en: "Custom solutions", to: "/solutions", tone: "#1F9D6B" },
   { anchor: "left", id: "cloud", dfr: 'Déploiement, supervision et sauvegardes pour des services toujours disponibles.', den: 'Deployment, monitoring and backups for always-on services.', city: "sydney", icon: "ri-server-line", fr: "Cloud et DevOps", en: "Cloud and DevOps", to: "/services", tone: "#7C5CD6" },
 ];
-const QUIET = ["lagos", "nairobi", "capetown", "london", "mumbai"] as const;
+export const QUIET = ["lagos", "nairobi", "capetown", "london", "mumbai"] as const;
 
-const arc = (to: readonly [number, number]) => {
+export const arc = (to: readonly [number, number]) => {
   const [x1, y1] = HUB, [x2, y2] = to;
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
   const dist = Math.hypot(x2 - x1, y2 - y1);
