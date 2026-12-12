@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import HeroWorld from "../HeroWorld";
 import api from "@/services/api";
 import { usePageMeta } from "../SiteLayout";
 import { useSite } from "../lang";
@@ -31,13 +32,16 @@ export default function Home() {
     <>
       {/* ───── Héro ───── */}
       <section className="relative overflow-hidden bg-azur-50">
-        <Container className="grid items-center gap-12 py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
-          <div>
+        <Container className="py-12 lg:py-16">
+          <div className="grid items-end gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+            <div>
             <Eyebrow>{tr({ fr: "Génie logiciel, IA et cybersécurité", en: "Software engineering, AI and cybersecurity" })}</Eyebrow>
-            <h1 className="mt-4 font-manrope text-[40px] font-extrabold leading-[1.08] tracking-tight text-encre-900 sm:text-[56px]">
+            <h1 className="mt-4 font-manrope text-[36px] font-extrabold leading-[1.1] tracking-tight text-encre-900 sm:text-[48px]">
               {tr({ fr: "Des systèmes numériques solides pour les organisations qui comptent", en: "Solid digital systems for organizations that matter" })}
             </h1>
-            <p className="mt-6 max-w-xl text-[19px] leading-relaxed text-encre-700">
+            </div>
+            <div>
+            <p className="max-w-xl text-[19px] leading-relaxed text-encre-700">
               {tr({ fr: "Depuis Yaoundé, nous concevons et exploitons des plateformes fiables : logiciels métier, IA appliquée et services sécurisés, avec des équipes qui restent à vos côtés après la livraison.", en: "From Yaoundé, we design and run reliable platforms: business software, applied AI and secured services, with teams that stay by your side after delivery." })}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -53,27 +57,9 @@ export default function Home() {
                 <li key={x} className="inline-flex items-center gap-2"><i className="ri-checkbox-circle-fill text-azur-600" aria-hidden />{x}</li>
               ))}
             </ul>
+                      </div>
           </div>
-
-          <div className="relative">
-            <div className="overflow-hidden rounded-3xl shadow-n3">
-              <img src={img("hero-team")} srcSet={`${img("hero-team", true)} 720w, ${img("hero-team")} 1600w`} sizes="(min-width:1024px) 560px, 100vw" alt={tr({ fr: "Équipe de développeurs travaillant ensemble devant un ordinateur", en: "Developers working together at a computer" })} className="aspect-[4/5] w-full object-cover sm:aspect-[5/5]" fetchPriority="high" />
-            </div>
-            {/* Éléments d'interface superposés à la photo */}
-            <div className="absolute -left-4 bottom-8 hidden w-56 rounded-2xl border border-trait bg-white p-4 shadow-n3 sm:block">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-encre-500">{tr({ fr: "Méthode", en: "Method" })}</p>
-              <p className="mt-1 font-manrope text-lg font-extrabold text-encre-900">{tr({ fr: "5 étapes validées", en: "5 validated stages" })}</p>
-              <div className="mt-3 flex gap-1" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < 3 ? "bg-azur-600" : "bg-azur-100"}`} />)}</div>
-            </div>
-            <Link to="/cartographie" className="absolute -right-2 top-6 hidden w-60 rounded-2xl border border-trait bg-white p-4 shadow-n3 transition-shadow hover:shadow-n3 sm:block">
-              <div className="flex items-center justify-between">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-encre-500">{tr({ fr: "Cartographie", en: "Risk map" })}</p>
-                <Badge>{tr({ fr: "Nouveau", en: "New" })}</Badge>
-              </div>
-              <p className="mt-1 text-sm font-semibold text-encre-900">{tr({ fr: "Évaluez vos risques en 10 minutes", en: "Assess your risks in 10 minutes" })}</p>
-              <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-azur-700">{tr({ fr: "Commencer", en: "Start" })} <i className="ri-arrow-right-line" aria-hidden /></span>
-            </Link>
-          </div>
+          <div className="mt-10 lg:mt-12"><HeroWorld /></div>
         </Container>
       </section>
 
