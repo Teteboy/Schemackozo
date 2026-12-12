@@ -3,12 +3,23 @@ import { Link } from "react-router-dom";
 import { CITIES, WORLD_DOTS } from "./worldDots";
 import { useSite } from "./lang";
 import { LOGO } from "./content";
+import api, { API_BASE_URL } from "@/services/api";
 import { NODES, QUIET, arc, HUB, type Node } from "./HeroWorld";
 
 /** Scène 3D : la carte du monde posée à plat en perspective, les expertises dressées au-dessus, des cartes d'interface flottantes. */
 const VB = { x: 60, y: 80, w: 900, h: 350 };
 const pct = (p: readonly [number, number]) => ({ left: `${((p[0] - VB.x) / VB.w) * 100}%`, top: `${((p[1] - VB.y) / VB.h) * 100}%` });
 const RX = 46, RZ = -10;
+
+const CITY: Record<string, { name: string; tz: string }> = {
+  paris: { name: "Paris", tz: "Europe/Paris" }, newyork: { name: "New York", tz: "America/New_York" }, sanfran: { name: "San Francisco", tz: "America/Los_Angeles" },
+  saopaulo: { name: "São Paulo", tz: "America/Sao_Paulo" }, dubai: { name: "Dubaï", tz: "Asia/Dubai" }, singapore: { name: "Singapour", tz: "Asia/Singapore" },
+  tokyo: { name: "Tokyo", tz: "Asia/Tokyo" }, sydney: { name: "Sydney", tz: "Australia/Sydney" },
+};
+const hhmm = (tz: string, withSec = false) => new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", ...(withSec ? { second: "2-digit" } : {}), timeZone: tz }).format(new Date());
+const ROOT = API_BASE_URL.replace(/\/api\/?$/, "");
+
+type Line = { t: string; text: string; tone: string };
 
 export default function HeroStage() {
   const { lang } = useSite();
@@ -18,6 +29,10 @@ export default function HeroStage() {
   const [sel, setSel] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
   const [clock, setClock] = useState("");
+  const [lat, setLat] = useState<number[]>([]);
+  const [online, setOnline] = useState<boolean | null>(null);
+  const [works, setWorks] = useState<number | null>(null);
+  const [log, setLog] = useState<Line[]>([]);
 
   useEffect(() => {
     const m = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -30,6 +45,23 @@ export default function HeroStage() {
     const f = () => setClock(new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Africa/Douala" }).format(new Date()));
     f(); const t = window.setInterval(f, 1000); return () => window.clearInterval(t);
   }, []);
+  // Données réelles : latence mesurée depuis le navigateur du visiteur vers notre API, et nombre de réalisations publiées.
+  useEffect(() => {
+    let dead = false;
+    const ping = async () => {
+      const t0 = performance.now();
+      try {
+        const r = await fetch(`${ROOT}/health`, { cache: "no-store" });
+        if (dead) return;
+        setOnline(r.ok);
+        if (r.ok) setLat((a) => [...a.slice(-19), Math.round(performance.now() - t0)]);
+      } catch { if (!dead) setOnline(false); }
+    };
+    ping();
+    const t = window.setInterval(() => { if (!document.hidden) ping(); }, 8000);
+    api.get("/portfolio").then((r) => { if (!dead && Array.isArray(r.data?.data)) setWorks(r.data.data.length); }).catch(() => undefined);
+    return () => { dead = true; window.clearInterval(t); };
+  }, []);
   useEffect(() => {
     if (still || hover !== null) return;
     const t = window.setInterval(() => setSel((i) => (i + 1) % NODES.length), 3600);
@@ -39,6 +71,11 @@ export default function HeroStage() {
   const cur = hover ?? sel;
   const node = NODES[cur];
   const label = (n: Node) => (fr ? n.fr : n.en);
+  useEffect(() => {
+    const n = NODES[cur]; const c = CITY[n.city];
+    const text = `Yaoundé → ${c.name} · ${fr ? n.fr : n.en}`;
+    setLog((l) => (l.length && l[l.length - 1].text === text ? l : [...l.slice(-3), { t: hhmm("Africa/Douala", true), text, tone: n.tone }]));
+  }, [cur, fr]);
 
   const move = (e: React.PointerEvent) => {
     if (still) return;
@@ -58,10 +95,19 @@ export default function HeroStage() {
         @keyframes hs-ring { 0% { transform: scale(.4); opacity: .6; } 100% { transform: scale(3.4); opacity: 0; } }
         @keyframes hs-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
         @keyframes hs-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes hs-draw { to { stroke-dashoffset: 0; } }
+        @keyframes hs-arrive { 0% { transform: scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(4.2); opacity: 0; } }
+        @keyframes hs-reveal { from { max-width: 0; opacity: 0; } to { max-width: 240px; opacity: 1; } }
+        @keyframes hs-fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+        .hs-draw { animation: hs-draw .95s cubic-bezier(.4,0,.2,1) forwards; }
+        .hs-arrive { transform-box: fill-box; transform-origin: center; opacity: 0; animation: hs-arrive 1.2s ease-out .9s forwards; }
+        .hs-late { opacity: 0; animation: hs-flow 1.6s linear infinite, hs-fadein .3s ease 1s forwards; }
+        .hs-reveal { display: inline-block; overflow: hidden; white-space: nowrap; animation: hs-reveal .5s ease .85s both; }
+        .hs-line { animation: hs-fadein .35s ease both; }
         .hs-flow { animation: hs-flow 1.6s linear infinite; }
         .hs-ring { transform-box: fill-box; transform-origin: center; animation: hs-ring 3.2s ease-out infinite; }
         .hs-float { animation: hs-float 6s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .hs-flow, .hs-ring, .hs-float { animation: none !important; } }
+        @media (prefers-reduced-motion: reduce) { .hs-flow, .hs-ring, .hs-float, .hs-draw, .hs-arrive, .hs-late, .hs-reveal, .hs-line { animation: none !important; opacity: 1 !important; max-width: none !important; stroke-dashoffset: 0 !important; } }
       `}</style>
 
       {/* halo */}
@@ -82,16 +128,18 @@ export default function HeroStage() {
             {NODES.map((n, i) => {
               const on = cur === i; const d = arc(CITIES[n.city]);
               return (
-                <g key={n.id} opacity={on ? 1 : 0.4} style={{ transition: "opacity .3s" }}>
-                  <path d={d} fill="none" stroke={on ? n.tone : "#0872C8"} strokeWidth={on ? 2.4 : 1.1} strokeOpacity={on ? 1 : 0.55} />
-                  {on && <path d={d} fill="none" stroke={n.tone} strokeWidth="2.4" strokeLinecap="round" strokeDasharray="2 12" className={still ? "" : "hs-flow"} />}
-                  {on && !still && <circle r="4" fill={n.tone}><animateMotion dur="2.4s" repeatCount="indefinite" path={d} /></circle>}
+                <g key={on ? `${n.id}-on-${cur}` : n.id} opacity={on ? 1 : 0.4} style={{ transition: "opacity .3s" }}>
+                  <path d={d} fill="none" stroke="#0872C8" strokeWidth="1.1" strokeOpacity=".55" />
+                  {on && <path d={d} pathLength={1} fill="none" stroke={n.tone} strokeWidth="2.6" strokeLinecap="round" className={still ? "" : "hs-draw"} style={still ? undefined : { strokeDasharray: 1, strokeDashoffset: 1 }} />}
+                  {on && <path d={d} fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2 12" className={still ? "" : "hs-flow hs-late"} />}
+                  {on && !still && <circle r="4.2" fill={n.tone}><animateMotion dur="1s" begin="0s" fill="freeze" path={d} keyPoints="0;1" keyTimes="0;1" calcMode="linear" /></circle>}
+                  {on && !still && <circle cx={CITIES[n.city][0]} cy={CITIES[n.city][1]} r="6" fill="none" stroke={n.tone} strokeWidth="1.6" className="hs-arrive" />}
                   <circle cx={CITIES[n.city][0]} cy={CITIES[n.city][1]} r={on ? 5.5 : 3.4} fill={on ? n.tone : "#fff"} stroke={on ? "#fff" : n.tone} strokeWidth="2" />
                 </g>
               );
             })}
             {QUIET.map((c) => <circle key={c} cx={CITIES[c][0]} cy={CITIES[c][1]} r="2.2" fill="#0872C8" opacity=".45" />)}
-            {!still && [0, 1.05, 2.1].map((dl) => <circle key={dl} cx={HUB[0]} cy={HUB[1]} r="10" fill="none" stroke="#0872C8" strokeWidth="1.6" className="hs-ring" style={{ animationDelay: `${dl}s` }} />)}
+            {!still && [0, 1.05, 2.1].map((dl) => <circle key={`${dl}-${cur}`} cx={HUB[0]} cy={HUB[1]} r="10" fill="none" stroke="#0872C8" strokeWidth="1.6" className="hs-ring" style={{ animationDelay: `${dl}s` }} />)}
             <circle cx={HUB[0]} cy={HUB[1]} r="9" fill="#0872C8" stroke="#fff" strokeWidth="2" /><circle cx={HUB[0]} cy={HUB[1]} r="3.4" fill="#fff" />
           </svg>
 
@@ -104,7 +152,7 @@ export default function HeroStage() {
                   style={{ transform: "translate(-50%,-100%) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)) translateZ(26px)", transformOrigin: "50% 100%", ...(on ? { background: n.tone, borderColor: n.tone } : {}) }}
                   className={`absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border p-1 text-[12px] font-bold shadow-n2 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-azur-600 ${on ? "pr-3 text-white" : "border-trait bg-white text-encre-900"}`}>
                   <span className="flex h-6 w-6 items-center justify-center rounded-full text-white" style={{ background: on ? "rgba(255,255,255,.24)" : n.tone }}><i className={`${n.icon} text-[13px]`} aria-hidden /></span>
-                  {on && <span className="hidden sm:inline">{label(n)}</span>}
+                  {on && <span key={cur} className={`hidden sm:inline-block ${still ? "" : "hs-reveal"}`}>{label(n)}<span className="ml-1.5 font-mono text-[10px] font-medium opacity-80">{hhmm(CITY[n.city].tz)}</span></span>}
                 </Link>
               </div>
             );
@@ -118,16 +166,28 @@ export default function HeroStage() {
         </div>
       </div>
 
-      {/* Cartes d'interface flottantes */}
-      <div className="hs-float absolute left-[2%] top-0 hidden w-[210px] rounded-2xl border border-trait bg-white/90 p-3.5 shadow-n3 backdrop-blur sm:block" style={{ animationDelay: ".4s" }}>
-        <div className="flex items-center justify-between"><span className="font-mono text-[10px] uppercase tracking-wider text-azur-700">SCHEMACKOZO OS</span><span className="rounded bg-azur-50 px-1.5 py-0.5 font-mono text-[9px] text-encre-500">{fr ? "aperçu" : "preview"}</span></div>
-        {[[fr ? "Projets" : "Projects", 72, "#0872C8"], ["Tickets", 48, "#1F9D6B"], [fr ? "Livrables" : "Deliverables", 86, "#7C5CD6"]].map(([l, v, c]) => (
-          <div key={l as string} className="mt-2.5"><div className="flex justify-between text-[11px] font-semibold text-encre-700"><span>{l}</span><span>{v}%</span></div><div className="mt-1 h-1.5 rounded-full bg-brume"><div className="h-full rounded-full" style={{ width: `${v}%`, background: c as string }} /></div></div>
-        ))}
+      {/* Journal des liaisons (en direct) */}
+      <div className="hs-float absolute left-[2%] top-0 hidden w-[250px] rounded-2xl border border-trait bg-white/90 p-3.5 shadow-n3 backdrop-blur sm:block" style={{ animationDelay: ".4s" }} aria-hidden>
+        <div className="flex items-center justify-between"><span className="font-mono text-[10px] uppercase tracking-wider text-azur-700">{fr ? "Journal des liaisons" : "Link log"}</span><span className="flex items-center gap-1 font-mono text-[9px] text-encre-500"><span className="h-1.5 w-1.5 rounded-full bg-[#1F9D6B]" />LIVE</span></div>
+        <ul className="mt-2.5 space-y-1.5 font-mono text-[10.5px] leading-snug text-encre-700">
+          {log.map((l) => (
+            <li key={l.t + l.text} className="hs-line flex gap-2"><span className="text-encre-500">{l.t}</span><span className="min-w-0 truncate"><span style={{ color: l.tone }}>●</span> {l.text}</span></li>
+          ))}
+        </ul>
       </div>
-      <div className="hs-float absolute bottom-[3%] right-[2%] hidden items-center gap-3 rounded-2xl border border-trait bg-white/90 px-3.5 py-3 shadow-n3 backdrop-blur sm:flex" style={{ animationDelay: "1.6s" }}>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E3F6EE] text-[#1F9D6B]"><i className="ri-smartphone-line text-lg" aria-hidden /></span>
-        <div className="leading-tight"><p className="text-[12px] font-bold text-encre-900">{fr ? "Paiement Mobile Money reçu" : "Mobile Money payment received"}</p><p className="font-mono text-[10px] text-encre-500">{fr ? "Facture réglée · illustration" : "Invoice paid · illustration"}</p></div>
+      {/* État des systèmes : mesures réelles */}
+      <div className="hs-float absolute bottom-[3%] right-[2%] hidden w-[230px] rounded-2xl border border-trait bg-white/90 p-3.5 shadow-n3 backdrop-blur sm:block" style={{ animationDelay: "1.6s" }}>
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-azur-700">{fr ? "État des systèmes" : "Systems status"}</span>
+          <span className={`flex items-center gap-1 font-mono text-[9px] ${online === false ? "text-signal" : "text-[#1F9D6B]"}`}><span className={`h-1.5 w-1.5 rounded-full ${online === false ? "bg-signal" : "bg-[#1F9D6B]"} ${online && !still ? "animate-pulse" : ""}`} />{online === null ? "…" : online ? (fr ? "EN LIGNE" : "ONLINE") : (fr ? "HORS LIGNE" : "OFFLINE")}</span>
+        </div>
+        <div className="mt-2 flex items-end justify-between">
+          <div><p className="font-manrope text-2xl font-extrabold leading-none text-encre-900">{lat.length ? lat[lat.length - 1] : "–"}<span className="ml-0.5 text-xs font-semibold text-encre-500">ms</span></p><p className="mt-1 text-[10px] text-encre-500">{fr ? "latence API, depuis chez vous" : "API latency, from your device"}</p></div>
+          <svg viewBox="0 0 80 28" className="h-7 w-20" aria-hidden>
+            {lat.length > 1 && (() => { const mx = Math.max(...lat, 1), mn = Math.min(...lat); const pts = lat.map((v, i) => `${(i / 19) * 80},${26 - ((v - mn) / Math.max(mx - mn, 1)) * 22}`).join(" "); return <polyline points={pts} fill="none" stroke="#0872C8" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />; })()}
+          </svg>
+        </div>
+        {works !== null && <p className="mt-2.5 border-t border-trait pt-2 text-[11px] text-encre-700"><span className="font-bold text-encre-900">{works}</span> {fr ? "réalisations publiées" : "published projects"}</p>}
       </div>
 
       {/* Détail de l'expertise active */}
@@ -140,9 +200,9 @@ export default function HeroStage() {
         <p className="mt-2 text-[13px] leading-snug text-encre-700">{fr ? node.dfr : node.den}</p>
         <div className="mt-3 flex items-center justify-between">
           <Link to={node.to} className="inline-flex items-center gap-1 text-[13px] font-semibold text-azur-700 hover:underline">{fr ? "En savoir plus" : "Learn more"} <i className="ri-arrow-right-line" aria-hidden /></Link>
-          <span className="font-mono text-[10px] text-encre-500">{clock} WAT</span>
+          <span className="font-mono text-[10px] text-encre-500">{CITY[node.city].name} {hhmm(CITY[node.city].tz)} · Yaoundé {clock.slice(0, 5)}</span>
         </div>
-        <div className="mt-3 h-0.5 overflow-hidden rounded bg-brume"><div key={cur + String(hover)} className="h-full origin-left" style={{ background: node.tone, animation: !still && hover === null ? "hs-fill 3.6s linear" : undefined, transform: still || hover !== null ? "scaleX(1)" : undefined }} /></div>
+        <div className="mt-3 h-0.5 overflow-hidden rounded bg-brume"><div key={cur + String(hover)} className="h-full origin-left" style={{ background: node.tone, animation: !still && hover === null ? "hs-fill 4.8s linear" : undefined, transform: still || hover !== null ? "scaleX(1)" : undefined }} /></div>
       </div>
     </div>
   );
