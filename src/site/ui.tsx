@@ -75,12 +75,13 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
     }
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
+        // Visible, ou déjà dépassé par un défilement rapide / un saut d'ancre : on l'affiche dans les deux cas.
+        if (e.isIntersecting || e.boundingClientRect.top < 0) {
           setShown(true);
           io.disconnect();
         }
       },
-      { threshold: 0.12 },
+      { threshold: 0, rootMargin: "0px" },
     );
     io.observe(el);
     return () => io.disconnect();
