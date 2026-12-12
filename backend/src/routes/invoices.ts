@@ -9,6 +9,7 @@ router.get("/:id", authenticate, requireActiveProject, invoiceController.getInvo
 router.get("/:id/pdf", authenticate, requireActiveProject, invoiceController.downloadInvoice);
 router.post("/:id/send", authenticate, requireActiveProject, invoiceController.sendInvoice);
 router.post("/", authenticate, authorize("admin", "staff"), invoiceController.createInvoice);
+router.post("/:id/pay", authenticate, authorize("admin", "staff"), invoiceController.markInvoicePaid);
 router.patch("/:id", authenticate, authorize("admin", "staff"), invoiceController.updateInvoice);
 router.delete("/:id", authenticate, authorize("admin"), invoiceController.deleteInvoice);
 

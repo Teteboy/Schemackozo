@@ -254,3 +254,25 @@ export const deleteInvoice = asyncHandler(async (req: Request, res: Response) =>
   res.json({ success: true, message: "Invoice deleted" });
 });
 
+
+const paySchema = z.object({
+  payment_method: z.string().min(1).max(60),
+  payment_reference: z.string().max(120).optional(),
+});
+
+/** Enregistre un paiement manuel (Orange Money, MTN MoMo, virement, carte). */
+export const markInvoicePaid = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const data = paySchema.parse(req.body);
+  const invoice = await db("invoices").where({ id }).first();
+  if (!invoice) throw notFound("Invoice not found");
+  const [updated] = await db("invoices")
+    .where({ id })
+    .update({ status: "paid", paid_at: new Date(), payment_method: data.payment_method, payment_reference: data.payment_reference ?? null, updated_at: new Date() })
+    .returning("*");
+  const client = await db("clients").where({ id: invoice.client_id }).first();
+  if (client) {
+    await db("notifications").insert({ user_id: client.user_id, type: "invoice", title: "Paiement reçu", message: `Facture ${invoice.number}`, entity_type: "invoice", entity_id: invoice.id });
+  }
+  res.json({ success: true, data: updated });
+});

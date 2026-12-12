@@ -426,3 +426,11 @@
 html.site-public body { background-color: #FFFFFF; color: #2B3F5C; }
 html.site-public body::before,
 html.site-public body::after { display: none !important; }
+
+/* Impression des factures et rapports depuis les espaces connectés */
+@media print {
+  body * { visibility: hidden !important; }
+  .print-area, .print-area * { visibility: visible !important; }
+  .print-area { position: absolute; inset: 0; width: 100%; background: #fff; padding: 24px; }
+  .no-print { display: none !important; }
+}

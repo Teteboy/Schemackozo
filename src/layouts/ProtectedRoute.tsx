@@ -11,10 +11,10 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-deep-black flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-white" role="status" aria-live="polite">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 border-2 border-electric-blue border-t-transparent rounded-full animate-spin" />
-          <span className="text-silver text-sm">Loading...</span>
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-azur-600 border-t-transparent" />
+          <span className="text-sm text-encre-500">Chargement…</span>
         </div>
       </div>
     );
@@ -23,7 +23,7 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
-    return <Navigate to={user.role === "admin" ? "/admin" : "/dashboard"} replace />;
+    return <Navigate to={user.role === "admin" ? "/admin" : user.role === "staff" ? "/os" : "/dashboard"} replace />;
   }
 
   return <>{children}</>;

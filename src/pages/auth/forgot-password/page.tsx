@@ -1,9 +1,11 @@
 import { useState, FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import api from "@/services/api";
+import AuthShell, { Alert, authBtn, authInput, useSite } from "../AuthShell";
 
-export default function ForgotPassword() {
-  const navigate = useNavigate();
+function ForgotForm() {
+  const { lang } = useSite();
+  const t = (fr: string, en: string) => (lang === "fr" ? fr : en);
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -13,78 +15,40 @@ export default function ForgotPassword() {
     e.preventDefault();
     setError(null);
     setLoading(true);
-
     try {
       await api.post("/auth/forgot-password", { email });
       setSent(true);
-    } catch (err: any) {
-      setError("An error occurred. Please try again.");
+    } catch {
+      setError(t("Une erreur est survenue. Veuillez réessayer.", "An error occurred. Please try again."));
     } finally {
       setLoading(false);
     }
   };
 
-
-
-  return (
-    <div className="min-h-screen bg-deep-black flex items-center justify-center px-4 font-inter">
-      <div className="w-full max-w-md">
-        <Link to="/" className="flex items-center gap-3 mb-10">
-          <img src="https://static.readdy.ai/image/8f57b6c24a127be3ec5c87bfaa3e1cdb/10eec45dd18ea3b56875e869c153a69b.png" alt="Logo" className="h-7 w-auto" />
-          <span className="font-bold text-white text-base" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>SCHEMACKOZO</span>
-        </Link>
-
-        <div className="bg-dark-panel border border-dark-border rounded-2xl p-8">
-          {sent ? (
-            <div className="text-center">
-              <div className="w-16 h-16 flex items-center justify-center rounded-full bg-cyber-green/10 border border-cyber-green/30 mx-auto mb-5">
-                <i className="ri-mail-send-line text-2xl text-cyber-green" />
-              </div>
-              <h2 className="text-white font-bold text-xl mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Check your email</h2>
-              <p className="text-silver text-sm mb-6">
-                If an account exists for <strong className="text-white">{email}</strong>, we have sent a password reset link.
-              </p>
-              <Link to="/login" className="text-electric-blue text-sm hover:underline cursor-pointer">Back to sign in</Link>
-            </div>
-          ) : (
-            <>
-              <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-electric-blue/10 border border-electric-blue/30 mb-6">
-                <i className="ri-lock-password-line text-xl text-electric-blue" />
-              </div>
-              <h1 className="text-2xl font-black text-white mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Reset password</h1>
-              <p className="text-silver text-sm mb-7">Enter your email address and we'll send you a reset link.</p>
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-silver text-xs font-medium mb-2 uppercase tracking-wider">Email Address</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    placeholder="you@company.com"
-                    className="w-full bg-deep-black border border-dark-border rounded-xl px-4 py-3 text-white text-sm placeholder-silver-dim focus:outline-none focus:border-electric-blue/50 transition-colors"
-                  />
-                </div>
-                {error && <div className="text-cyber-orange text-sm">{error}</div>}
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-electric-blue text-deep-black font-bold py-3.5 rounded-xl hover:shadow-glow-blue transition-all duration-300 disabled:opacity-50 text-sm whitespace-nowrap cursor-pointer"
-                >
-                  {loading ? <span className="flex items-center justify-center gap-2"><i className="ri-loader-4-line animate-spin" />Sending...</span> : "Send Reset Link"}
-                </button>
-              </form>
-
-              <p className="text-center text-silver-dim text-sm mt-5">
-                <Link to="/login" className="text-electric-blue hover:underline cursor-pointer flex items-center justify-center gap-1">
-                  <i className="ri-arrow-left-line text-sm" /> Back to sign in
-                </Link>
-              </p>
-            </>
-          )}
-        </div>
-      </div>
+  if (sent) return (
+    <div className="space-y-5">
+      <Alert tone="success">{t("Si un compte existe pour cette adresse, un lien de réinitialisation vient d'être envoyé.", "If an account exists for this address, a reset link has just been sent.")}</Alert>
+      <p className="text-sm text-encre-500">{t("Vérifiez votre boîte de réception et vos courriers indésirables. Le lien expire au bout d'une heure.", "Check your inbox and spam folder. The link expires after one hour.")}</p>
+      <Link to="/login" className="inline-block text-sm font-semibold text-azur-600 hover:underline">← {t("Retour à la connexion", "Back to sign in")}</Link>
     </div>
+  );
+  return (
+    <>
+      {error && <Alert tone="error">{error}</Alert>}
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <label className="block text-sm font-bold text-encre-900">Email
+          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="vous@entreprise.com" className={authInput} /></label>
+        <button type="submit" disabled={loading} className={authBtn}>{loading ? <><i className="ri-loader-4-line animate-spin" aria-hidden />{t("Envoi…", "Sending…")}</> : t("Envoyer le lien", "Send reset link")}</button>
+      </form>
+      <p className="mt-6 text-center text-sm"><Link to="/login" className="font-semibold text-azur-600 hover:underline">← {t("Retour à la connexion", "Back to sign in")}</Link></p>
+    </>
+  );
+}
+
+export default function ForgotPassword() {
+  return (
+    <AuthShell title={{ fr: "Mot de passe oublié", en: "Forgot your password?" }} subtitle={{ fr: "Saisissez votre email, nous vous envoyons un lien de réinitialisation.", en: "Enter your email and we'll send you a reset link." }}>
+      <ForgotForm />
+    </AuthShell>
   );
 }

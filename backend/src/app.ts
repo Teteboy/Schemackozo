@@ -17,6 +17,10 @@ import dashboardRoutes from "./routes/dashboard.ts";
 import notificationRoutes from "./routes/notifications.ts";
 import translateRoutes from "./routes/translate.ts";
 import riskRoutes from "./routes/risks.ts";
+import osRoutes from "./routes/os.js";
+import filesRoutes from "./routes/files.js";
+import accountRoutes from "./routes/account.js";
+import { auditMutations } from "./middleware/auditMiddleware.js";
 import newsletterRoutes from "./routes/newsletter.ts";
 
 const app = express();
@@ -47,6 +51,7 @@ app.get("/health", (_req, res) => {
 });
 
 // API routes
+app.use(auditMutations);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/clients", clientRoutes);
@@ -60,6 +65,9 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/translate", translateRoutes);
 app.use("/api/risks", riskRoutes);
 app.use("/api/newsletter", newsletterRoutes);
+app.use("/api/os", osRoutes);
+app.use("/api/files", filesRoutes);
+app.use("/api/account", accountRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
