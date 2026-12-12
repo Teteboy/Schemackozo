@@ -4,6 +4,10 @@ import db from "../config/db.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { badRequest, forbidden, notFound } from "../utils/ApiError.js";
 import { audit } from "../utils/audit.js";
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { env } from "../config/env.js";
 
 const me = (req: Request) => (req as any).user as { userId: string; role: "admin" | "staff" | "client"; full_name: string };
 const ok = (res: Response, data: unknown, status = 200) => res.status(status).json({ success: true, data });
@@ -562,7 +566,7 @@ export const filesList = asyncHandler(async (req, res) => {
   const u = me(req);
   const { project_id } = req.query as Record<string, string>;
   let q = db("project_files").join("projects", "projects.id", "project_files.project_id").whereNull("projects.deleted_at")
-    .select("project_files.*", "projects.title as project_title").orderBy("project_files.created_at", "desc").limit(500);
+    .select("project_files.id", "project_files.project_id", "project_files.name", "project_files.url", "project_files.kind", "project_files.visible_to_client", "project_files.mime", "project_files.size_bytes", "project_files.created_at", "projects.title as project_title", db.raw("(project_files.storage_path is not null) as is_upload")).orderBy("project_files.created_at", "desc").limit(500);
   if (project_id) { await projectScope(req, project_id); q = q.where("project_files.project_id", project_id); }
   if (u.role === "client") {
     const c = await db("clients").where({ user_id: u.userId }).first();
@@ -584,8 +588,52 @@ export const fileCreate = asyncHandler(async (req, res) => {
 });
 
 export const fileDelete = asyncHandler(async (req, res) => {
-  const n = await db("project_files").where({ id: req.params.id }).delete();
-  if (!n) throw notFound();
+  const row = await db("project_files").where({ id: req.params.id }).first();
+  if (!row) throw notFound();
+  await db("project_files").where({ id: row.id }).delete();
+  if (row.storage_path) await fs.promises.unlink(path.join(uploadRoot(), row.storage_path)).catch(() => undefined);
   await audit(req, "file.delete", "file", req.params.id as string);
   res.json({ success: true });
+});
+
+/* ───────────────────────── Fichiers hébergés ───────────────────────── */
+export const uploadRoot = () => path.resolve(env.UPLOAD_DIR, "project-files");
+export const ALLOWED_EXT = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".csv", ".zip", ".fig"];
+
+export const fileUpload = asyncHandler(async (req, res) => {
+  const file = (req as any).file as { path: string; filename: string; originalname: string; mimetype: string; size: number } | undefined;
+  if (!file) throw badRequest("Aucun fichier reçu");
+  const discard = () => fs.promises.unlink(file.path).catch(() => undefined);
+  try {
+    const d = z.object({ project_id: uuid, name: z.string().max(255).optional(), kind: z.enum(["livrable", "document", "maquette", "contrat", "autre"]).default("livrable"), visible_to_client: z.enum(["true", "false"]).default("true") }).parse(req.body);
+    const p = await projectScope(req, d.project_id);
+    const id = crypto.randomUUID();
+    const visible = d.visible_to_client === "true";
+    const [row] = await db("project_files").insert({
+      id, project_id: d.project_id, name: (d.name || file.originalname).slice(0, 255), url: `/api/files/${id}/download`, kind: d.kind, visible_to_client: visible,
+      storage_path: file.filename, mime: file.mimetype, size_bytes: file.size, uploaded_by: me(req).userId,
+    }).returning(["id", "project_id", "name", "url", "kind", "visible_to_client", "mime", "size_bytes", "created_at"]);
+    if (visible) {
+      const c = await db("clients").where({ id: p.client_id }).first();
+      if (c) await db("notifications").insert({ user_id: c.user_id, type: "file", title: "Nouveau document", message: `${row.name} (${p.title})`, entity_type: "project", entity_id: p.id });
+    }
+    await audit(req, "file.upload", "file", row.id);
+    ok(res, { ...row, is_upload: true }, 201);
+  } catch (e) {
+    await discard();
+    throw e;
+  }
+});
+
+export const fileDownload = asyncHandler(async (req, res) => {
+  const row = await db("project_files").where({ id: req.params.id }).first();
+  if (!row || !row.storage_path) throw notFound("Fichier introuvable");
+  const u = me(req);
+  const p = await projectScope(req, row.project_id);
+  if (u.role === "client" && !row.visible_to_client) throw forbidden();
+  void p;
+  const full = path.join(uploadRoot(), path.basename(row.storage_path));
+  if (!fs.existsSync(full)) throw notFound("Fichier introuvable");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.download(full, row.name.replace(/[\r\n"]/g, "_") + (path.extname(row.name) ? "" : path.extname(row.storage_path)));
 });

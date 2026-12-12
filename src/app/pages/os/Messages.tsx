@@ -29,12 +29,13 @@ export default function OsMessages() {
     setLoading(true); setMsgs([]); last.current = null;
     api.get(`/os/channels/${active}/messages`).then((r) => { if (!on) return; const d = r.data.data; setChannel(d.channel); setMsgs(d.messages); last.current = d.messages.at(-1)?.created_at ?? null; }).finally(() => on && setLoading(false));
     const timer = setInterval(async () => {
+      if (document.hidden) return;
       try {
         const r = await api.get(`/os/channels/${active}/messages`, { params: last.current ? { after: last.current } : {} });
         const fresh = r.data.data.messages;
         if (on && fresh.length) { setMsgs((m) => [...m, ...fresh.filter((x: any) => !m.some((y) => y.id === x.id))]); last.current = fresh.at(-1).created_at; }
       } catch { /* polling silencieux */ }
-    }, 4000);
+    }, 12000);
     return () => { on = false; clearInterval(timer); };
   }, [active]);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs.length, active]);

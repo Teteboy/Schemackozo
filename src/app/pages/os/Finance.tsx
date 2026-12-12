@@ -24,7 +24,7 @@ export default function OsFinance() {
   const [edit, setEdit] = useState<any>(null);
   const [flt, setFlt] = useState<"all" | "pending" | "approved" | "paid">("all");
   useEffect(() => { if (params.get("new")) { setOpen(true); params.delete("new"); setParams(params, { replace: true }); } }, [params, setParams]);
-  const review = async (id: string, status: string) => { if (await run(() => api.patch(`/os/expenses/${id}/review`, { status }), t("Dépense mise à jour", "Expense updated"))) exp.reload(); };
+  const review = async (id: string, status: string) => { if (await run(() => api.post(`/os/expenses/${id}/review`, { status }), t("Dépense mise à jour", "Expense updated"))) exp.reload(); };
   return (
     <>
       <PageHeader title="Finance" sub={t("Dépenses, validations et vision revenus / charges.", "Expenses, approvals and revenue vs costs.")}

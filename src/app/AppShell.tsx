@@ -36,7 +36,7 @@ function Bell({ role }: { role: string }) {
   const [items, setItems] = useState<Notif[]>([]);
   const ref = useRef<HTMLDivElement>(null);
   const load = useCallback(() => api.get("/notifications").then((r) => setItems(r.data.data)).catch(() => {}), []);
-  useEffect(() => { load(); const i = setInterval(load, 60000); return () => clearInterval(i); }, [load]);
+  useEffect(() => { load(); const i = setInterval(() => { if (!document.hidden) load(); }, 120000); return () => clearInterval(i); }, [load]);
   useEffect(() => {
     const h = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
     document.addEventListener("mousedown", h);

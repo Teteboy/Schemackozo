@@ -6,7 +6,7 @@ import { Async, Button, Card, DataTable, Empty, exportCsv, FormModal, IconButton
 import { BarChart } from "../../charts";
 
 export default function OsTime() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   const { user } = useAuth() as any;
   const [params, setParams] = useSearchParams();
@@ -25,7 +25,7 @@ export default function OsTime() {
       <Async state={st}>{(rows) => {
         const total = rows.reduce((a, r) => a + r.minutes, 0);
         const bill = rows.filter((r) => r.billable).reduce((a, r) => a + r.minutes, 0);
-        const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = isoDay(d); return { label: new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(d), value: Math.round(rows.filter((r) => String(r.date).slice(0, 10) === k).reduce((a, r) => a + r.minutes, 0) / 6) / 10 }; });
+        const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = isoDay(d); return { label: new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { weekday: "short" }).format(d), value: Math.round(rows.filter((r) => String(r.date).slice(0, 10) === k).reduce((a, r) => a + r.minutes, 0) / 6) / 10 }; });
         return (
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-3"><Stat label={t("Total (30 j)", "Total (30 d)")} value={f.hours(total)} icon="ri-timer-line" /><Stat label={t("Facturable", "Billable")} value={f.hours(bill)} icon="ri-money-dollar-circle-line" tone="vert" hint={total ? `${Math.round((bill / total) * 100)} %` : undefined} /><Stat label={t("Saisies", "Entries")} value={rows.length} icon="ri-list-check" tone="violet" /></div>

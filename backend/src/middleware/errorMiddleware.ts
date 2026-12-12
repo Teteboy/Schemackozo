@@ -1,4 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
+import { ZodError } from "zod";
+import multer from "multer";
 import { ApiError } from "../utils/ApiError.js";
 import { env } from "../config/env.js";
 
@@ -13,6 +15,18 @@ export const errorHandler = (
       success: false,
       message: err.message,
       ...(env.NODE_ENV === "development" && { stack: err.stack }),
+    });
+  }
+
+  if (err instanceof multer.MulterError) {
+    return res.status(err.code === "LIMIT_FILE_SIZE" ? 413 : 400).json({ success: false, message: err.code === "LIMIT_FILE_SIZE" ? "Fichier trop volumineux" : err.message });
+  }
+
+  if (err instanceof ZodError) {
+    return res.status(400).json({
+      success: false,
+      message: err.issues.map((i) => `${i.path.join(".") || "body"}: ${i.message}`).join("; "),
+      errors: err.issues,
     });
   }
 

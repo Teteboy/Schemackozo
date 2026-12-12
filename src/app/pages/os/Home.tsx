@@ -4,7 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Async, Button, Card, Empty, PageHeader, Pill, Progress, Stat, StatusPill, useAction, useFetch, useFmt, useT } from "../../kit";
 
 export default function OsHome() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const f = useFmt();
   const { user } = useAuth() as any;
   const st = useFetch<any>("/os/overview");
@@ -14,7 +14,7 @@ export default function OsHome() {
   const hello = hour < 12 ? t("Bonjour", "Good morning") : hour < 18 ? t("Bon après-midi", "Good afternoon") : t("Bonsoir", "Good evening");
   return (
     <>
-      <PageHeader title={`${hello}, ${String(user?.name ?? "").split(" ")[0]}`} sub={new Intl.DateTimeFormat(undefined, { dateStyle: "full" }).format(new Date())} />
+      <PageHeader title={`${hello}, ${String(user?.name ?? "").split(" ")[0]}`} sub={new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { dateStyle: "full" }).format(new Date())} />
       <Async state={st}>{(d) => {
         const a = d.attendance;
         return (
@@ -37,7 +37,7 @@ export default function OsHome() {
                 {d.dueSoon.length ? <ul className="divide-y divide-trait">{d.dueSoon.map((x: any) => <li key={x.id} className="flex items-center justify-between gap-3 py-2.5 text-sm"><div className="min-w-0"><div className="truncate font-semibold text-encre-900">{x.title}</div><div className="text-xs text-encre-500">{x.project_title ?? t("Sans projet", "No project")}</div></div><Pill tone={new Date(x.due_date) < new Date() ? "rouge" : "gris"}>{f.date(x.due_date)}</Pill></li>)}</ul> : <Empty icon="ri-checkbox-circle-line" title={t("Rien d'urgent", "Nothing urgent")} />}
               </Card>
               <Card title={t("Cette semaine", "This week")} actions={<Link className="text-sm font-semibold text-azur-600" to="/os/agenda">{t("Agenda", "Calendar")}</Link>}>
-                {d.events.length ? <ul className="space-y-2.5">{d.events.map((e: any) => <li key={e.id} className="flex gap-3 text-sm"><div className="w-14 shrink-0 rounded-lg bg-azur-50 py-1 text-center text-azur-700"><div className="text-xs font-semibold uppercase">{new Intl.DateTimeFormat(undefined, { month: "short" }).format(new Date(e.starts_at))}</div><div className="font-manrope text-lg font-extrabold">{new Date(e.starts_at).getDate()}</div></div><div><div className="font-semibold text-encre-900">{e.title}</div><div className="text-xs text-encre-500">{e.all_day ? t("Journée entière", "All day") : f.time(e.starts_at)}{e.location ? ` · ${e.location}` : ""}</div></div></li>)}</ul> : <Empty icon="ri-calendar-line" title={t("Aucun événement", "No events")} />}
+                {d.events.length ? <ul className="space-y-2.5">{d.events.map((e: any) => <li key={e.id} className="flex gap-3 text-sm"><div className="w-14 shrink-0 rounded-lg bg-azur-50 py-1 text-center text-azur-700"><div className="text-xs font-semibold uppercase">{new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { month: "short" }).format(new Date(e.starts_at))}</div><div className="font-manrope text-lg font-extrabold">{new Date(e.starts_at).getDate()}</div></div><div><div className="font-semibold text-encre-900">{e.title}</div><div className="text-xs text-encre-500">{e.all_day ? t("Journée entière", "All day") : f.time(e.starts_at)}{e.location ? ` · ${e.location}` : ""}</div></div></li>)}</ul> : <Empty icon="ri-calendar-line" title={t("Aucun événement", "No events")} />}
               </Card>
             </div>
             <div className="grid gap-6 xl:grid-cols-3">

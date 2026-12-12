@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "@/services/api";
 import { useAuth } from "@/context/AuthContext";
 import { LOGO } from "@/site/content";
-import { Avatar, Async, Button, Card, Dl, Empty, FormModal, inputCls, Modal, Pill, Progress, StatusPill, STATUS, useAction, useConfirm, useFetch, useFmt, useT, errMsg, useToast, Spinner } from "./kit";
+import { Avatar, Async, Button, Card, Dl, Empty, FormModal, inputCls, Modal, Pill, Progress, Segmented, StatusPill, STATUS, useAction, useConfirm, useFetch, useFmt, useT, errMsg, useToast, Spinner } from "./kit";
 
 /* ───────── Facture ───────── */
 export function InvoiceModal({ id, onClose, onChanged, canManage }: { id: string | null; onClose: () => void; onChanged?: () => void; canManage?: boolean }) {
@@ -170,6 +170,13 @@ export function FilesPanel({ projectId, staff, rows, reload }: { projectId?: str
   const { run } = useAction();
   const { confirm, node } = useConfirm();
   const [add, setAdd] = useState(false);
+  const open = async (r: any) => {
+    const res = await run(async () => { const x = await api.get(`/files/${r.id}/download`, { responseType: "blob" }); return { data: x.data as Blob }; });
+    if (!res) return;
+    const url = URL.createObjectURL(res as unknown as Blob);
+    const a = document.createElement("a"); a.href = url; a.download = r.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
   return (
     <div>
       {staff && projectId && <div className="mb-4 flex justify-end"><Button icon="ri-add-line" onClick={() => setAdd(true)}>{t("Ajouter un fichier", "Add a file")}</Button></div>}
@@ -178,19 +185,52 @@ export function FilesPanel({ projectId, staff, rows, reload }: { projectId?: str
           {rows.map((r) => (
             <li key={r.id} className="flex items-center gap-3 rounded-xl border border-trait bg-white p-4">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-azur-50 text-azur-700"><i className={`${kindIcon[r.kind] ?? kindIcon.autre} text-xl`} aria-hidden /></span>
-              <div className="min-w-0 flex-1"><a href={r.url} target="_blank" rel="noopener noreferrer" className="block truncate font-semibold text-encre-900 hover:text-azur-700">{r.name}</a><p className="truncate text-xs text-encre-500">{r.project_title ? `${r.project_title} · ` : ""}{r.kind} · {f.date(r.created_at)}{staff && !r.visible_to_client ? ` · ${t("interne", "internal")}` : ""}</p></div>
-              <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-azur-700" aria-label={t("Ouvrir", "Open")}><i className="ri-external-link-line text-lg" aria-hidden /></a>
+              <div className="min-w-0 flex-1">{r.is_upload ? <button onClick={() => open(r)} className="block max-w-full truncate text-left font-semibold text-encre-900 hover:text-azur-700">{r.name}</button> : <a href={r.url} target="_blank" rel="noopener noreferrer" className="block truncate font-semibold text-encre-900 hover:text-azur-700">{r.name}</a>}<p className="truncate text-xs text-encre-500">{r.project_title ? `${r.project_title} · ` : ""}{r.kind} · {f.date(r.created_at)}{staff && !r.visible_to_client ? ` · ${t("interne", "internal")}` : ""}</p></div>
+              {r.is_upload ? <button onClick={() => open(r)} className="text-azur-700" aria-label={t("Télécharger", "Download")}><i className="ri-download-2-line text-lg" aria-hidden /></button> : <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-azur-700" aria-label={t("Ouvrir", "Open")}><i className="ri-external-link-line text-lg" aria-hidden /></a>}
               {staff && <button aria-label={t("Supprimer", "Delete")} className="text-encre-300 hover:text-red-600" onClick={async () => { if (await confirm(t("Supprimer ce fichier ?", "Delete this file?"))) { if (await run(() => api.delete(`/files/${r.id}`), t("Fichier supprimé", "File deleted"))) reload(); } }}><i className="ri-delete-bin-line text-lg" aria-hidden /></button>}
             </li>
           ))}
         </ul>
       )}
-      <FormModal open={add} onClose={() => setAdd(false)} title={t("Ajouter un fichier", "Add a file")}
-        fields={[{ name: "name", label: t("Nom", "Name"), required: true, span: 2 }, { name: "url", label: t("Lien (Drive, Dropbox, dépôt…)", "Link (Drive, Dropbox, repo…)"), type: "url", required: true, span: 2 }, { name: "kind", label: t("Type", "Type"), type: "select", required: true, options: KINDS.map((k) => ({ value: k, label: k })) }, { name: "visible_to_client", label: t("Visible par le client", "Visible to client"), type: "checkbox" }]}
-        initial={{ kind: "livrable", visible_to_client: true }}
-        onSubmit={async (v) => { const r = await run(() => api.post("/files", { ...v, project_id: projectId }), t("Fichier ajouté", "File added")); if (r) reload(); return !!r; }} />
+      <UploadModal open={add} onClose={() => setAdd(false)} projectId={projectId} onDone={reload} />
       {node}
     </div>
+  );
+}
+
+
+function UploadModal({ open, onClose, projectId, onDone }: { open: boolean; onClose: () => void; projectId?: string; onDone: () => void }) {
+  const { t } = useT();
+  const { run, busy } = useAction();
+  const [mode, setMode] = useState<"file" | "link">("file");
+  const [file, setFile] = useState<File | null>(null);
+  const [v, setV] = useState({ name: "", url: "", kind: "livrable", visible: true });
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const r = await run(() => {
+      if (mode === "link") return api.post("/files", { name: v.name, url: v.url, kind: v.kind, visible_to_client: v.visible, project_id: projectId });
+      const fd = new FormData();
+      fd.append("project_id", projectId ?? ""); fd.append("kind", v.kind); fd.append("visible_to_client", String(v.visible)); if (v.name) fd.append("name", v.name);
+      fd.append("file", file as File);
+      return api.post("/files/upload", fd, { headers: { "Content-Type": "multipart/form-data" } });
+    }, t("Fichier ajouté", "File added"));
+    if (r) { setFile(null); setV({ name: "", url: "", kind: "livrable", visible: true }); onDone(); onClose(); }
+  };
+  return (
+    <Modal open={open} onClose={onClose} title={t("Ajouter un fichier", "Add a file")} footer={<><Button variant="secondary" onClick={onClose}>{t("Annuler", "Cancel")}</Button><Button type="submit" form="upload-form" disabled={busy || (mode === "file" ? !file : !v.url || !v.name)}>{busy ? "…" : t("Ajouter", "Add")}</Button></>}>
+      <form id="upload-form" onSubmit={submit} className="space-y-4">
+        <Segmented value={mode} onChange={setMode} options={[{ value: "file", label: t("Téléverser", "Upload") }, { value: "link", label: t("Lien externe", "External link") }]} />
+        {mode === "file" ? (
+          <label className="block text-sm font-semibold text-encre-900">{t("Fichier", "File")} <span className="font-normal text-encre-500">(PDF, images, Office, ZIP… ≤ 10 Mo)</span>
+            <input type="file" required className={inputCls} onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
+        ) : (
+          <label className="block text-sm font-semibold text-encre-900">{t("Lien (Drive, Dropbox, dépôt…)", "Link (Drive, Dropbox, repo…)")}<input type="url" required className={inputCls} value={v.url} onChange={(e) => setV({ ...v, url: e.target.value })} /></label>
+        )}
+        <label className="block text-sm font-semibold text-encre-900">{t("Nom affiché", "Display name")}<input className={inputCls} required={mode === "link"} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} placeholder={mode === "file" ? t("Par défaut : nom du fichier", "Defaults to the file name") : ""} /></label>
+        <label className="block text-sm font-semibold text-encre-900">Type<select className={inputCls} value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value })}>{["livrable", "document", "maquette", "contrat", "autre"].map((k) => <option key={k} value={k}>{k}</option>)}</select></label>
+        <label className="flex items-center gap-2.5 text-sm font-semibold text-encre-900"><input type="checkbox" className="h-4 w-4 accent-azur-600" checked={v.visible} onChange={(e) => setV({ ...v, visible: e.target.checked })} />{t("Visible par le client", "Visible to the client")}</label>
+      </form>
+    </Modal>
   );
 }
 
