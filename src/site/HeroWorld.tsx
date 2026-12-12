@@ -35,6 +35,11 @@ export default function HeroWorld() {
   const [sel, setSel] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
+  const [clock, setClock] = useState("");
+  useEffect(() => {
+    const f = () => setClock(new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Africa/Douala" }).format(new Date()));
+    f(); const t = window.setInterval(f, 1000); return () => window.clearInterval(t);
+  }, []);
   const stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const m = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -77,13 +82,13 @@ export default function HeroWorld() {
       {/* Scène : carte à plat, pleine largeur, fondue dans le fond */}
       <div ref={stage} onPointerMove={onMove} className="relative mx-auto w-full max-w-[1500px] overflow-hidden" style={{ ["--mx" as string]: "52%", ["--my" as string]: "60%" }}>
         <div className="relative left-1/2 w-[170%] -translate-x-1/2 sm:left-0 sm:w-full sm:translate-x-0" style={{ aspectRatio: `${VB.w} / ${VB.h}`, WebkitMaskImage: "linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent), linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent)", WebkitMaskComposite: "source-in", maskImage: "linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent), linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent)", maskComposite: "intersect" }}>
-          <div className="absolute inset-0" style={{ background: "radial-gradient(circle 260px at var(--mx) var(--my), rgba(56,189,248,.16), transparent 70%)" }} aria-hidden />
+          <div className="absolute inset-0" style={{ background: "radial-gradient(circle 260px at var(--mx) var(--my), rgba(8,114,200,.10), transparent 70%)" }} aria-hidden />
           <svg viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} className="absolute inset-0 h-full w-full" aria-hidden>
             <defs>
               <radialGradient id="hw-dots" gradientUnits="userSpaceOnUse" cx={HUB[0]} cy={HUB[1]} r="480">
-                <stop offset="0" stopColor="#7DD3FC" stopOpacity=".95" />
-                <stop offset=".5" stopColor="#38A2E8" stopOpacity=".5" />
-                <stop offset="1" stopColor="#2B5C8F" stopOpacity=".35" />
+                <stop offset="0" stopColor="#0872C8" stopOpacity="1" />
+                <stop offset=".5" stopColor="#4DA8E8" stopOpacity=".6" />
+                <stop offset="1" stopColor="#A9CDEF" stopOpacity=".6" />
               </radialGradient>
             </defs>
             <path d={WORLD_DOTS} fill="none" stroke="url(#hw-dots)" strokeWidth="3" strokeLinecap="round" />
@@ -92,18 +97,18 @@ export default function HeroWorld() {
               const d = arc(CITIES[n.city]);
               return (
                 <g key={n.id} style={{ transition: "opacity .3s" }} opacity={on ? 1 : 0.38}>
-                  <path d={d} fill="none" stroke={on ? n.tone : "#38A2E8"} strokeWidth={on ? 2.2 : 1.1} strokeOpacity={on ? 1 : 0.7} />
-                  {on && <path d={d} fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="2 12" className={still ? "" : "hw-flow"} />}
+                  <path d={d} fill="none" stroke={on ? n.tone : "#0872C8"} strokeWidth={on ? 2.2 : 1.1} strokeOpacity={on ? 1 : 0.55} />
+                  {on && <path d={d} fill="none" stroke={n.tone} strokeWidth="2.2" strokeLinecap="round" strokeDasharray="2 12" className={still ? "" : "hw-flow"} />}
                   {on && !still && (
-                    <circle r="3.6" fill="#fff"><animateMotion dur="2.6s" repeatCount="indefinite" path={d} /></circle>
+                    <circle r="3.8" fill={n.tone}><animateMotion dur="2.6s" repeatCount="indefinite" path={d} /></circle>
                   )}
-                  <circle cx={CITIES[n.city][0]} cy={CITIES[n.city][1]} r={on ? 5.5 : 3.6} fill={on ? n.tone : "#06101F"} stroke={on ? "#fff" : n.tone} strokeWidth="2" />
+                  <circle cx={CITIES[n.city][0]} cy={CITIES[n.city][1]} r={on ? 5.5 : 3.6} fill={on ? n.tone : "#fff"} stroke={on ? "#fff" : n.tone} strokeWidth="2" />
                 </g>
               );
             })}
-            {QUIET.map((c) => <circle key={c} cx={CITIES[c][0]} cy={CITIES[c][1]} r="2.2" fill="#7DD3FC" opacity=".5" />)}
-            {!still && [0, 1.05, 2.1].map((delay) => <circle key={delay} cx={HUB[0]} cy={HUB[1]} r="10" fill="none" stroke="#38BDF8" strokeWidth="1.5" className="hw-ring" style={{ animationDelay: `${delay}s` }} />)}
-            <circle cx={HUB[0]} cy={HUB[1]} r="9" fill="#0872C8" stroke="#BAE6FD" strokeWidth="1.5" />
+            {QUIET.map((c) => <circle key={c} cx={CITIES[c][0]} cy={CITIES[c][1]} r="2.2" fill="#0872C8" opacity=".45" />)}
+            {!still && [0, 1.05, 2.1].map((delay) => <circle key={delay} cx={HUB[0]} cy={HUB[1]} r="10" fill="none" stroke="#0872C8" strokeWidth="1.5" className="hw-ring" style={{ animationDelay: `${delay}s` }} />)}
+            <circle cx={HUB[0]} cy={HUB[1]} r="9" fill="#0872C8" stroke="#fff" strokeWidth="2" />
             <circle cx={HUB[0]} cy={HUB[1]} r="3.4" fill="#fff" />
           </svg>
 
@@ -113,7 +118,7 @@ export default function HeroWorld() {
               <div key={n.id} style={pct(CITIES[n.city])} className={`absolute z-10 -translate-y-1/2 ${n.anchor === "left" ? "-translate-x-[calc(100%-1.1rem)]" : "-translate-x-1/2"}`}>
                 <Link to={n.to} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} aria-label={label(n)}
                   style={on ? { background: n.tone, borderColor: n.tone } : undefined}
-                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border py-1 pl-1 pr-1 text-[11px] font-bold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ciel sm:py-1.5 sm:pl-1.5 sm:pr-3 sm:text-[13px] ${on ? "scale-110 text-white" : "border-white/20 bg-nuit-800/90 text-slate-200 hover:border-white/50"}`}>
+                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border py-1 pl-1 pr-1 text-[11px] font-bold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-azur-600 sm:py-1.5 sm:pl-1.5 sm:pr-3 sm:text-[13px] ${on ? "scale-110 text-white" : "border-trait bg-white text-encre-900 shadow-n1 hover:border-azur-600"}`}>
                   <span className="flex h-6 w-6 items-center justify-center rounded-full text-white sm:h-7 sm:w-7" style={{ background: on ? "rgba(255,255,255,.22)" : n.tone }}><i className={`${n.icon} text-[13px] sm:text-[15px]`} aria-hidden /></span>
                   <span className="hidden sm:inline">{label(n)}</span>
                 </Link>
@@ -122,34 +127,40 @@ export default function HeroWorld() {
           })}
 
           <div style={pct(HUB)} className="absolute z-20 -translate-x-1/2 translate-y-5 sm:translate-y-6">
-            <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-nuit-900/90 px-2.5 py-1.5 sm:px-3.5 sm:py-2">
+            <div className="flex items-center gap-2 rounded-xl border border-azur-100 bg-white/95 shadow-n2 px-2.5 py-1.5 sm:px-3.5 sm:py-2">
               <img src={LOGO} alt="" className="h-6 w-6 rounded object-cover sm:h-8 sm:w-8" />
-              <div className="leading-tight"><p className="font-manrope text-[11px] font-extrabold text-white sm:text-sm">SCHEMACKOZO</p><p className="font-mono text-[9px] uppercase tracking-wider text-ciel sm:text-[10px]">Yaoundé · Cameroun</p></div>
+              <div className="leading-tight"><p className="font-manrope text-[11px] font-extrabold text-encre-900 sm:text-sm">SCHEMACKOZO</p><p className="font-mono text-[9px] uppercase tracking-wider text-azur-700 sm:text-[10px]">Yaoundé · Cameroun</p></div>
             </div>
+          </div>
+          {/* Habillage HUD */}
+          <div className="pointer-events-none absolute inset-0 hidden sm:block" aria-hidden>
+            <span className="absolute left-[7%] top-[8%] font-mono text-[10px] uppercase tracking-[0.16em] text-azur-700">LAT 3.8480° N · LON 11.5021° E</span>
+            <span className="absolute right-[7%] top-[8%] font-mono text-[10px] uppercase tracking-[0.16em] text-azur-700">{clock} · WAT UTC+1</span>
+            {!still && <span className="absolute inset-y-[6%] left-0 w-24 bg-gradient-to-r from-transparent via-azur-600/10 to-transparent" style={{ animation: "hw-sweep 9s linear infinite" }} />}
           </div>
         </div>
       </div>
 
       {/* Rail interactif : sélection d'une expertise */}
       <div className="mx-auto w-full max-w-[1200px] px-4 pb-2 sm:px-8">
-        <div role="tablist" aria-label={lang === "fr" ? "Expertises" : "Expertise"} className="flex gap-1 overflow-x-auto border-b border-white/10 [scrollbar-width:none]">
+        <div role="tablist" aria-label={lang === "fr" ? "Expertises" : "Expertise"} className="flex gap-1 overflow-x-auto border-b border-trait [scrollbar-width:none]">
           {NODES.map((n, i) => {
             const on = cur === i;
             return (
               <button key={n.id} role="tab" aria-selected={on} onClick={() => pick(i)} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}
-                className={`group relative flex shrink-0 items-center gap-2 px-3.5 py-3 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ciel ${on ? "text-white" : "text-slate-400 hover:text-slate-200"}`}>
-                <i className={`${n.icon} text-base`} style={{ color: on ? n.tone === "#0872C8" ? "#38BDF8" : n.tone : undefined }} aria-hidden />
+                className={`group relative flex shrink-0 items-center gap-2 px-3.5 py-3 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-azur-600 ${on ? "text-encre-900" : "text-encre-500 hover:text-encre-900"}`}>
+                <i className={`${n.icon} text-base`} style={{ color: on ? n.tone : undefined }} aria-hidden />
                 {label(n)}
                 <span className="hw-bar absolute inset-x-0 -bottom-px h-0.5 overflow-hidden bg-transparent">
-                  {on && <i style={{ background: n.tone === "#0872C8" ? "#38BDF8" : n.tone, animation: !still && !paused && hover === null ? "hw-fill 3.8s linear" : undefined }} />}
+                  {on && <i style={{ background: n.tone, animation: !still && !paused && hover === null ? "hw-fill 3.8s linear" : undefined }} />}
                 </span>
               </button>
             );
           })}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-4" aria-live="polite">
-          <p className="max-w-2xl text-[15px] leading-relaxed text-slate-300"><span className="font-semibold text-white">{label(node)}</span> — {lang === "fr" ? node.dfr : node.den}</p>
-          <Link to={node.to} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ciel hover:text-white">{lang === "fr" ? "En savoir plus" : "Learn more"} <i className="ri-arrow-right-line" aria-hidden /></Link>
+          <p className="max-w-2xl text-[15px] leading-relaxed text-encre-700"><span className="font-semibold text-encre-900">{label(node)}</span> — {lang === "fr" ? node.dfr : node.den}</p>
+          <Link to={node.to} className="inline-flex items-center gap-1.5 text-sm font-semibold text-azur-700 hover:underline">{lang === "fr" ? "En savoir plus" : "Learn more"} <i className="ri-arrow-right-line" aria-hidden /></Link>
         </div>
       </div>
     </div>

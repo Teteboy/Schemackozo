@@ -31,37 +31,34 @@ export default function Home() {
   return (
     <>
       {/* ───── Héro ───── */}
-      <section className="relative overflow-hidden bg-nuit-900 text-white">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(8,114,200,.28),transparent_70%)]" aria-hidden />
-        <Container className="relative pt-14 lg:pt-20">
-          <div className="grid items-end gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
-            <div>
-              <Eyebrow light>{tr({ fr: "Génie logiciel, IA et cybersécurité", en: "Software engineering, AI and cybersecurity" })}</Eyebrow>
-              <h1 className="mt-4 font-manrope text-[36px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[52px]">
-                {tr({ fr: "Des systèmes numériques solides pour les organisations qui comptent", en: "Solid digital systems for organizations that matter" })}
-              </h1>
-            </div>
-            <div>
-              <p className="max-w-xl text-[18px] leading-relaxed text-slate-300">
-                {tr({ fr: "Depuis Yaoundé, nous concevons et exploitons des plateformes fiables : logiciels métier, IA appliquée et services sécurisés, avec des équipes qui restent à vos côtés après la livraison.", en: "From Yaoundé, we design and run reliable platforms: business software, applied AI and secured services, with teams that stay by your side after delivery." })}
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Btn to="/devis" size="lg" arrow>{tr({ fr: "Demander un devis", en: "Request a quote" })}</Btn>
-                <Btn to="/services" size="lg" variant="secondary">{tr({ fr: "Découvrir nos services", en: "Explore our services" })}</Btn>
-              </div>
-              <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
-                {[
-                  tr({ fr: "Code source remis", en: "Source code handed over" }),
-                  tr({ fr: "Paiement mobile intégré", en: "Mobile money built in" }),
-                  tr({ fr: "Suivi en espace client", en: "Client-space tracking" }),
-                ].map((x) => (
-                  <li key={x} className="inline-flex items-center gap-2"><i className="ri-checkbox-circle-fill text-ciel" aria-hidden />{x}</li>
-                ))}
-              </ul>
-            </div>
+      <section className="relative overflow-hidden bg-gradient-to-b from-white via-azur-50 to-white">
+        <div className="pointer-events-none absolute inset-0 opacity-70 [background-image:linear-gradient(to_right,rgba(8,114,200,.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(8,114,200,.07)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_50%_55%,#000_20%,transparent_75%)]" aria-hidden />
+        <Container className="relative pt-12 text-center lg:pt-16">
+          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-azur-100 bg-white px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-azur-700 shadow-n1">
+            <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-azur-600 opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-azur-600" /></span>
+            {tr({ fr: "Génie logiciel, IA et cybersécurité", en: "Software engineering, AI and cybersecurity" })}
           </div>
+          <h1 className="mx-auto mt-5 max-w-4xl font-manrope text-[36px] font-extrabold leading-[1.08] tracking-tight text-encre-900 sm:text-[56px]">
+            {tr({ fr: "Des systèmes numériques solides pour les organisations qui comptent", en: "Solid digital systems for organizations that matter" })}
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-[18px] leading-relaxed text-encre-700">
+            {tr({ fr: "Depuis Yaoundé, nous concevons et exploitons des plateformes fiables : logiciels métier, IA appliquée et services sécurisés, avec des équipes qui restent à vos côtés après la livraison.", en: "From Yaoundé, we design and run reliable platforms: business software, applied AI and secured services, with teams that stay by your side after delivery." })}
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Btn to="/devis" size="lg" arrow>{tr({ fr: "Demander un devis", en: "Request a quote" })}</Btn>
+            <Btn to="/services" size="lg" variant="secondary">{tr({ fr: "Découvrir nos services", en: "Explore our services" })}</Btn>
+          </div>
+          <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-encre-700">
+            {[
+              tr({ fr: "Code source remis", en: "Source code handed over" }),
+              tr({ fr: "Paiement mobile intégré", en: "Mobile money built in" }),
+              tr({ fr: "Suivi en espace client", en: "Client-space tracking" }),
+            ].map((x) => (
+              <li key={x} className="inline-flex items-center gap-2"><i className="ri-checkbox-circle-fill text-azur-600" aria-hidden />{x}</li>
+            ))}
+          </ul>
         </Container>
-        <div className="relative mt-6 lg:mt-8"><HeroWorld /></div>
+        <div className="relative mt-4 lg:mt-6"><HeroWorld /></div>
       </section>
 
       {/* ───── Chiffres vérifiables ───── */}
