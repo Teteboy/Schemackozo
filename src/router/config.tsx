@@ -1,15 +1,23 @@
 import type { RouteObject } from "react-router-dom";
-import NotFound from "@/pages/NotFound";
-import Home from "@/pages/home/page";
-import Services from "@/pages/services/page";
-import About from "@/pages/about/page";
-import Contact from "@/pages/contact/page";
-import Portfolio from "@/pages/portfolio/page";
-import PortfolioDetail from "@/pages/portfolio/detail/page";
-import Projects from "@/pages/projects/page";
-import ProjectDetail from "@/pages/projects/detail/page";
-
-import Pricing from "@/pages/pricing/page";
+import { Navigate, useParams } from "react-router-dom";
+import SiteLayout from "@/site/SiteLayout";
+import SiteHome from "@/site/pages/Home";
+import SiteServices from "@/site/pages/Services";
+import SiteServiceDetail from "@/site/pages/ServiceDetail";
+import SiteSolutions from "@/site/pages/Solutions";
+import SitePricing from "@/site/pages/Pricing";
+import { RealisationsList, RealisationDetail } from "@/site/pages/Realisations";
+import SiteAbout from "@/site/pages/About";
+import SiteCareers from "@/site/pages/Careers";
+import SiteContact from "@/site/pages/Contact";
+import SiteQuote from "@/site/pages/Quote";
+import SiteResources from "@/site/pages/Resources";
+import SiteLegal from "@/site/pages/Legal";
+import RiskMap from "@/site/pages/RiskMap";
+import RiskAssessment from "@/site/pages/RiskAssessment";
+import RiskResult from "@/site/pages/RiskResult";
+import RiskMethodology from "@/site/pages/RiskMethodology";
+import SiteNotFound from "@/site/pages/NotFound";
 import Login from "@/pages/auth/login/page";
 import Register from "@/pages/auth/register/page";
 import ForgotPassword from "@/pages/auth/forgot-password/page";
@@ -31,17 +39,45 @@ import AdminTickets from "@/pages/admin/tickets/page";
 import AdminSettings from "@/pages/admin/settings/page";
 import ProtectedRoute from "@/layouts/ProtectedRoute";
 
+function LegacyDetail({ prefix = "" }: { prefix?: string }) {
+  const { id } = useParams();
+  return <Navigate to={`/realisations/${prefix}${id}`} replace />;
+}
+
 const routes: RouteObject[] = [
-  // Public
-  { path: "/", element: <Home /> },
-  { path: "/services", element: <Services /> },
-  { path: "/about", element: <About /> },
-  { path: "/contact", element: <Contact /> },
-  { path: "/portfolio", element: <Portfolio /> },
-  { path: "/portfolio/:id", element: <PortfolioDetail /> },
-  { path: "/projects", element: <Projects /> },
-  { path: "/projects/:id", element: <ProjectDetail /> },
-  { path: "/pricing", element: <Pricing /> },
+  // Site public (nouvelle charte claire, FR / EN)
+  {
+    element: <SiteLayout />,
+    children: [
+      { path: "/", element: <SiteHome /> },
+      { path: "/services", element: <SiteServices /> },
+      { path: "/services/:slug", element: <SiteServiceDetail /> },
+      { path: "/solutions", element: <SiteSolutions /> },
+      { path: "/tarifs", element: <SitePricing /> },
+      { path: "/realisations", element: <RealisationsList /> },
+      { path: "/realisations/:id", element: <RealisationDetail /> },
+      { path: "/a-propos", element: <SiteAbout /> },
+      { path: "/carrieres", element: <SiteCareers /> },
+      { path: "/contact", element: <SiteContact /> },
+      { path: "/devis", element: <SiteQuote /> },
+      { path: "/ressources", element: <SiteResources /> },
+      { path: "/cartographie", element: <RiskMap /> },
+      { path: "/cartographie/evaluation", element: <RiskAssessment /> },
+      { path: "/cartographie/resultat/:id", element: <RiskResult /> },
+      { path: "/cartographie/methodologie", element: <RiskMethodology /> },
+      { path: "/mentions-legales", element: <SiteLegal kind="mentions" /> },
+      { path: "/confidentialite", element: <SiteLegal kind="privacy" /> },
+      { path: "/conditions", element: <SiteLegal kind="terms" /> },
+      { path: "*", element: <SiteNotFound /> },
+    ],
+  },
+  // Anciennes adresses
+  { path: "/about", element: <Navigate to="/a-propos" replace /> },
+  { path: "/pricing", element: <Navigate to="/tarifs" replace /> },
+  { path: "/portfolio", element: <Navigate to="/realisations" replace /> },
+  { path: "/portfolio/:id", element: <LegacyDetail /> },
+  { path: "/projects", element: <Navigate to="/realisations" replace /> },
+  { path: "/projects/:id", element: <LegacyDetail prefix="project-" /> },
 
   // Auth
   { path: "/login", element: <Login /> },
@@ -113,7 +149,6 @@ const routes: RouteObject[] = [
     element: <ProtectedRoute allowedRoles={["admin"]}><AdminSettings /></ProtectedRoute>,
   },
 
-  { path: "*", element: <NotFound /> },
 ];
 
 export default routes;

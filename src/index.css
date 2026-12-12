@@ -422,3 +422,7 @@
     100% { box-shadow: 0 0 0 0   rgba(0, 255, 148, 0);    }
   }
 }
+/* ── Site public : thème clair propre, sans les motifs d'arrière-plan du reste de l'application ── */
+html.site-public body { background-color: #FFFFFF; color: #2B3F5C; }
+html.site-public body::before,
+html.site-public body::after { display: none !important; }

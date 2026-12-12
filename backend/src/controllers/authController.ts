@@ -86,11 +86,12 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
   // Check if user needs OTP (first-time login for clients)
   if (user.role === "client" && !user.otp_used) {
     if (!data.otp) {
-      return res.status(400).json({
+      res.status(400).json({
         success: false,
         message: "One-time password required for first-time login",
         requiresOtp: true,
       });
+      return;
     }
 
     if (user.one_time_password !== data.otp) {

@@ -25,10 +25,20 @@ export default {
         'silver': 'var(--color-text-secondary)',
         'silver-dim': 'var(--color-text-muted)',
         'navy-dark': 'var(--color-bg-secondary)',
+        // Site public (design "Cristal et Réseau", clair)
+        azur: { 50: '#F2F8FE', 100: '#E1F0FC', 400: '#38A9F4', 500: '#0888E8', 600: '#0872C8', 700: '#065AA0', 800: '#054A82' },
+        encre: { 300: '#A9B4C4', 500: '#5B6B82', 700: '#2B3F5C', 900: '#0B1F3A' },
+        nuit: { 800: '#0B1A30', 900: '#06101F' },
+        brume: '#F6F8FB',
+        trait: { DEFAULT: '#E3E8EF', fort: '#CBD3DF' },
+        ciel: '#38BDF8',
+        signal: '#D7263D',
       },
       fontFamily: {
         inter: ['Inter', 'sans-serif'],
         space: ['Space Grotesk', 'sans-serif'],
+        manrope: ['Manrope', 'Inter', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
         'glow-blue': '0 0 20px rgba(0, 229, 255, 0.35), 0 0 40px rgba(0, 229, 255, 0.15)',
@@ -38,6 +48,9 @@ export default {
         'glow-red': '0 0 20px rgba(255, 45, 85, 0.3)',
         'glow-green': '0 0 20px rgba(0, 255, 136, 0.3)',
         'card-dark': '0 4px 24px rgba(0, 0, 0, 0.6)',
+        'n1': '0 1px 2px rgba(11,31,58,.06)',
+        'n2': '0 8px 24px rgba(11,31,58,.08)',
+        'n3': '0 24px 48px rgba(11,31,58,.12)',
         'pricing-featured': '0 0 40px rgba(0, 229, 255, 0.25)',
       },
       backgroundImage: {

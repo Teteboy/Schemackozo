@@ -16,6 +16,8 @@ import portfolioRoutes from "./routes/portfolio.ts";
 import dashboardRoutes from "./routes/dashboard.ts";
 import notificationRoutes from "./routes/notifications.ts";
 import translateRoutes from "./routes/translate.ts";
+import riskRoutes from "./routes/risks.ts";
+import newsletterRoutes from "./routes/newsletter.ts";
 
 const app = express();
 
@@ -56,6 +58,8 @@ app.use("/api/portfolio", portfolioRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/translate", translateRoutes);
+app.use("/api/risks", riskRoutes);
+app.use("/api/newsletter", newsletterRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
