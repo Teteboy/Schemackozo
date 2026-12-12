@@ -57,7 +57,7 @@ export default function SiteHeader() {
   };
 
   const dash = user?.role === "admin" || user?.role === "staff" ? "/admin" : "/dashboard";
-  const link = "relative inline-flex h-[76px] items-center gap-1 px-3 text-[15px] font-semibold text-encre-700 transition-colors hover:text-azur-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-azur-600";
+  const link = "relative inline-flex h-[76px] items-center gap-1 whitespace-nowrap px-3 text-[15px] font-semibold text-encre-700 transition-colors hover:text-azur-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-azur-600";
   const active = "!text-azur-700 after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-azur-600";
 
   const trigger = (id: Exclude<MenuId, null>, label: string, paths: string[]) => (
