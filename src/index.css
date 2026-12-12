@@ -434,3 +434,5 @@ html.site-public body::after { display: none !important; }
   .print-area { position: absolute; inset: 0; width: 100%; background: #fff; padding: 24px; }
   .no-print { display: none !important; }
 }
+
+html, body { overflow-x: clip; }

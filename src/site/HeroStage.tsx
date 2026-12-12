@@ -89,7 +89,7 @@ export default function HeroStage() {
 
   return (
     <div ref={stage} onPointerMove={move} onPointerLeave={reset} aria-label={fr ? "Carte du monde reliant nos expertises depuis Yaoundé" : "World map linking our expertise from Yaoundé"}
-      className="relative mx-auto h-[320px] w-full max-w-[760px] select-none sm:h-[500px] lg:h-[540px]" style={{ ["--rx" as string]: `${RX}deg`, ["--rz" as string]: `${RZ}deg` }}>
+      className="relative mx-auto h-[400px] w-full max-w-[760px] select-none sm:h-[500px] lg:h-[540px]" style={{ ["--rx" as string]: `${RX}deg`, ["--rz" as string]: `${RZ}deg` }}>
       <style>{`
         @keyframes hs-flow { to { stroke-dashoffset: -28; } }
         @keyframes hs-ring { 0% { transform: scale(.4); opacity: .6; } 100% { transform: scale(3.4); opacity: 0; } }
@@ -114,7 +114,7 @@ export default function HeroStage() {
       <div className="absolute left-1/2 top-[46%] h-[70%] w-[95%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(8,114,200,.16),transparent)]" aria-hidden />
 
       {/* Plan de la carte en perspective */}
-      <div className="absolute inset-x-[-3%] top-[46%] -translate-y-1/2" style={{ perspective: "1400px", aspectRatio: `${VB.w} / ${VB.h}` }}>
+      <div className="absolute inset-x-[-3%] top-[34%] sm:top-[46%] -translate-y-1/2" style={{ perspective: "1400px", aspectRatio: `${VB.w} / ${VB.h}` }}>
         <div className="relative h-full w-full" style={{ transformStyle: "preserve-3d", transform: "rotateX(var(--rx)) rotateZ(var(--rz))", transition: "transform .25s ease-out" }}>
           <div className="absolute inset-0 rounded-[28px] border border-azur-100 bg-gradient-to-br from-white/90 to-azur-50/70 shadow-[0_40px_80px_-30px_rgba(8,114,200,.35)]" />
           <div className="absolute inset-0 opacity-70 [background-image:linear-gradient(to_right,rgba(8,114,200,.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(8,114,200,.08)_1px,transparent_1px)] [background-size:34px_34px]" />
